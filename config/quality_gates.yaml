@@ -1,0 +1,25 @@
+# QC thresholds (C§5 table; one starting value per spec §10 range). Calibrate, do not loosen silently.
+
+tts:
+  cer_max: 0.12              # fail only if both ASRs exceed it
+  max_insertion_run: 3       # words
+  ecapa_min: 0.60
+  duration_ratio: [0.6, 1.6]
+  vad_edge_max_ms: 300
+
+lipsync:
+  jaw_rms_r_min: 0.5         # lag within lead +-1 frame
+  max_changes_per_s: 12
+
+frame:
+  magenta_max_frac: 0.001
+
+final:
+  av_sync_max_s: 0.0416667   # 1/24 s (R§4.11)
+  vmaf_min: 95               # against the PNG sequence before frames are deleted
+  lufs: [-14.5, -13.5]
+  true_peak_max: -1.0
+
+timeline:
+  pre_tts: [-0.13, 0.03]     # fraction of target_duration_s
+  post_tts: [-0.17, 0.03]    # fraction of target_duration_s, and <= every rendered format's maximum

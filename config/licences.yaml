@@ -1,0 +1,56 @@
+# Licence policy data (spec v2 §11, C§5). Read by orchestrator/licences.py.
+# Matching is on normalised text: lowercase, NFKC, every dash variant folded to "-".
+
+# A bare "Royalty Free" (and the store "Standard" licences) only counts when the source url is on one of
+# these hosts (sub-domains match). Anywhere else it is PENDING.
+rf_hosts:
+  - blenderkit.com
+  - cgtrader.com
+  - turbosquid.com
+  - fab.com
+
+# Hosts whose embedded rig scripts may be trusted at certification (never at check time).
+trusted_script_sources:
+  - studio.blender.org
+
+# Whole words or phrases in the title or tags that deny an asset (franchise / brand / celebrity IP).
+# Spaces and hyphens are ignored when matching ("spider-man" also matches "spiderman").
+denied_ip_terms:
+  - pixar
+  - disney
+  - dreamworks
+  - marvel
+  - star wars
+  - pokemon
+  - nintendo
+  - super mario
+  - sonic the hedgehog
+  - minecraft
+  - fortnite
+  - roblox
+  - spider-man
+  - batman
+  - superman
+  - harry potter
+  - shrek
+  - minions
+  - mickey mouse
+  - barbie
+  - naruto
+  - dragon ball
+  - doraemon
+  - shinchan
+  - chhota bheem
+  - motu patlu
+  - peppa pig
+
+# Page tags that deny an asset (AI-generated meshes, fan art). Compared without case, spaces or hyphens.
+denied_tags:
+  - createdwithai
+  - meshy
+  - tripo
+  - ai-generated
+  - fanart
+
+# Certified assets are recorded here at certification (url, licence, attribution, sha256, modified).
+assets: {}

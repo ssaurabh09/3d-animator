@@ -1,0 +1,23 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local secrets / machine config
+.env
+
+# Runtime artifacts
+workspace/
+
+# Heavy binaries (characters, sets, clips, audio). Fonts and READMEs stay tracked.
+assets/*
+!assets/fonts/
+!assets/incoming/
+assets/incoming/*
+!assets/incoming/README.md
+
+# Blender / OS junk
+*.blend1
+*.blend2
+.DS_Store

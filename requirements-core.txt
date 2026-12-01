@@ -1,0 +1,5 @@
+# Core orchestrator dependencies (macOS + Ubuntu). Python 3.12 venv via:  uv venv --python 3.12 .venv
+# Later phases add pydantic, typer, structlog, google-genai, etc. Engine-specific deps (TTS, ASR) live in
+# their own per-engine venvs, never here.
+PyYAML>=6.0.2,<7
+pytest>=8.3,<10

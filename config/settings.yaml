@@ -1,0 +1,128 @@
+# Studio settings. Paths are relative to the repo root unless absolute.
+# Environment variables (.env) override: BLENDER_BIN, FFMPEG_BIN, FFPROBE_BIN (a bare name is looked up on PATH),
+# ASSETS_DIR (also moves fonts_dir and incoming_dir), WORKSPACE_DIR (also moves output_dir) and OUTPUT_DIR.
+
+paths:
+  assets_dir: assets
+  workspace_dir: workspace
+  output_dir: workspace/output
+  fonts_dir: assets/fonts
+  incoming_dir: assets/incoming
+
+binaries:
+  blender:
+    darwin: /Applications/Blender.app/Contents/MacOS/Blender
+    linux: /opt/blender-5.2.5/blender
+  ffmpeg:
+    darwin: /opt/homebrew/opt/ffmpeg-full/bin/ffmpeg
+    linux: tools/ffmpeg-n9.1/bin/ffmpeg
+  ffprobe:
+    darwin: /opt/homebrew/opt/ffmpeg-full/bin/ffprobe
+    linux: tools/ffmpeg-n9.1/bin/ffprobe
+
+blender:
+  required_version: [5, 2]        # major, minor - passed to every blender_engine script as STUDIO_BLENDER_VERSION
+  timeout_s: 3600
+
+# Output formats (C§5). Episodes pick one via format_profile_id (schema v2); smoke_*/golden_* are test-only.
+# safe_zone: fractions of the frame kept free of faces and text. Subtitle MarginL/R come from safe_zone x width.
+format_profiles:
+  landscape_1920x1080:
+    width: 1920
+    height: 1080
+    fps: 24
+    duration_s: [60, 180]          # primary-format window (spec v2 §5)
+    safe_zone: {top: 0.05, bottom: 0.05, left: 0.05, right: 0.05}
+    subtitle: {alignment: 2, margin_v: 70, font_size: 54, max_lines: 2, max_chars_per_line: 38, max_cps: 20}
+    camera_preset_set: land_v1
+  shorts_1080x1920:
+    width: 1080
+    height: 1920
+    fps: 24
+    duration_s: [20, 60]           # hard max 60 s in v2; also_render to Shorts only if the total is <= 60 s
+    safe_zone: {top: 0.10, bottom: 0.27, left: 0.05, right: 0.13}   # Shorts UI overlay; calibrate in P2
+    subtitle: {alignment: 2, margin_v: 520, font_size: 64, max_lines: 2, max_chars_per_line: 20, max_cps: 20}
+    camera_preset_set: vert_v1
+  smoke_1280x720:
+    width: 1280
+    height: 720
+    fps: 24
+    duration_s: [1, 10]            # test profile
+    safe_zone: {top: 0.05, bottom: 0.05, left: 0.05, right: 0.05}
+    subtitle: {alignment: 2, margin_v: 50, font_size: 44, max_lines: 2, max_chars_per_line: 38, max_cps: 20}
+    camera_preset_set: land_v1
+  golden_320x180:
+    width: 320
+    height: 180
+    fps: 24
+    duration_s: [1, 180]           # test profile (golden plans)
+    safe_zone: {top: 0.05, bottom: 0.05, left: 0.05, right: 0.05}
+    subtitle: {alignment: 2, margin_v: 12, font_size: 12, max_lines: 2, max_chars_per_line: 38, max_cps: 20}
+    camera_preset_set: land_v1
+  golden_180x320:
+    width: 180
+    height: 320
+    fps: 24
+    duration_s: [1, 60]            # test profile (golden plans)
+    safe_zone: {top: 0.10, bottom: 0.27, left: 0.05, right: 0.13}
+    subtitle: {alignment: 2, margin_v: 87, font_size: 11, max_lines: 2, max_chars_per_line: 20, max_cps: 20}
+    camera_preset_set: vert_v1
+
+render_presets:
+  smoke:
+    engine: BLENDER_EEVEE
+    samples: 16
+    raytracing: true
+    fast_gi: true
+  preview:
+    engine: BLENDER_EEVEE
+    samples: 4
+    raytracing: false
+    fast_gi: false
+  final:
+    engine: BLENDER_EEVEE
+    samples: 64
+    raytracing: true
+    fast_gi: true
+
+subtitles:
+  font_file: NotoSansDevanagari-Regular.ttf
+  font_name: Noto Sans Devanagari
+
+encode:
+  vcodec: libx264
+  profile: high
+  preset: slow
+  crf: 18
+  tune: animation
+  gop: 12
+  pix_fmt: yuv420p
+  acodec: aac
+  audio_bitrate: 384k
+  sample_rate: 48000
+
+smoke_test:
+  seconds: 2
+  format_profile: smoke_1280x720
+  render_preset: smoke
+  subtitle_text: "नमस्ते! यह एक परीक्षण है — क्षत्रिय, ज्ञान, श्री, द्वार, कृष्ण"
+
+character_check:                  # C§4.4 starting values; calibrate on the first 5 downloads
+  tiers:
+    a_min_speech: 10                # Oculus or ARKit-lip keys needed for a speech set
+    b_min_vrm: 4
+    b_min_oculus: 5
+    b_min_arkit_lip: 4
+    b_min_cc: 5
+    b_min_face_bones: 10
+    humanoid_min_slots: 14          # of 16
+  min_shape_delta_rel: 0.0005       # a shape key counts only if it moves a vertex >= this x model height
+  height_range_m: [0.3, 3.0]
+  timeout_s: 900                    # per Blender inspection
+  max_tris_warning: 300000
+  max_tris_fail: 2000000
+  max_unzipped_mb: 4096             # archive limits (one nesting level)
+  max_members: 20000
+  max_ratio: 200
+  preview_width: 768
+  preview_height: 1024

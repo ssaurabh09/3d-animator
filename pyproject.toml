@@ -1,0 +1,12 @@
+# Tool configuration only (pytest). This repo is not a buildable package.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m unit --strict-markers"
+markers = [
+    "unit: fast tests with no external tools (the default run)",
+    "ffmpeg: needs the pinned ffmpeg 9.1 build",
+    "blender: needs the pinned Blender 5.2 LTS",
+    "gpu: needs a GPU render",
+    "e2e: full pipeline runs",
+]
