@@ -1,0 +1,27 @@
+# Motion reel (decision #44): many whole-body situations on one character, each a separate generated take, played
+# back to back with a caption. A QC/preview tool: compare engines (SprongMotion now, Kimodo later) on the same list.
+# Run: python -m orchestrator.main motion-reel config/reels/body_reel_v1.yaml
+reel_id: body_reel_v1
+character_id: meera_rain_v1
+environment_id: garden_v1
+lighting_preset: sunny_day
+seed: 2024
+takes:   # [caption, seconds, prompt, optional place: a marker (seat_* = sit on whatever is there) or floor]
+  - ["Walking around", 6, "a person walks in a small circle"]
+  - ["Happy jump", 3, "a person jumps up with joy, raising both arms"]
+  - ["Waving hello", 3.5, "a person waves hello with the right hand"]
+  - ["Namaste", 3.5, "a person presses both palms together in front of the chest and bows the head slightly"]
+  - ["Thinking", 4, "a person puts the right hand on the chin and thinks"]
+  - ["Looking around, worried", 4, "a person looks around nervously, turning the head left and right"]
+  - ["Sad", 4, "a person hangs the head and slumps the shoulders sadly"]
+  - ["Angry stomp", 3.5, "a person stomps the foot angrily and shakes the fist"]
+  - ["Laughing", 4, "a person laughs, leaning back and holding the belly"]
+  - ["Sit on the rock", 5, "a person walks back and sits down", seat_rock]
+  - ["Sit on the floor", 5, "a person sits down on the floor cross-legged", floor]
+  - ["Scratching the head", 3.5, "a person scratches the head with the right hand"]
+  - ["Pick something up", 4, "a person bends down and picks up an object from the floor"]
+  - ["Stretch and yawn", 4.5, "a person stretches both arms above the head and yawns"]
+  - ["Dancing", 6, "a person dances happily"]
+  - ["Clapping", 3, "a person claps the hands excitedly"]
+  - ["Running in place", 4, "a person jogs in place"]
+  - ["Shrug", 3, "a person shrugs the shoulders and opens the palms"]

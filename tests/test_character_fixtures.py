@@ -82,6 +82,18 @@ def test_vrm_keeps_primitive_level_morph_names(fixtures, tmp_path, monkeypatch):
     assert json.loads((work / "facts.json").read_text())["shape_keys"]["vrm_vowels"]["count"] == 5
 
 
+def test_previews_show_shader_colours(fixtures, tmp_path, monkeypatch):
+    """The body is red only in its shader; a Workbench TEXTURE preview rendered it grey (Rain v4 looked uncoloured)."""
+    monkeypatch.setenv("WORKSPACE_DIR", str(tmp_path / "ws"))
+    cli.main(["check-character", str(fixtures / "blend_char")])
+    png = tmp_path / "ws" / "character_checks" / "blend_char" / "previews" / "full_body.png"
+    rgb = subprocess.run([str(load_settings().ffmpeg_bin), "-v", "error", "-i", png.name,
+                          "-vf", "crop=1:1:iw/2:ih/2", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         cwd=png.parent, check=True, capture_output=True, timeout=60).stdout
+    r, g, b = rgb[:3]
+    assert r > 2 * max(g, b, 10), f"body centre pixel {r, g, b} is not red"
+
+
 def test_inspector_exits_78_on_a_version_mismatch(fixtures, tmp_path):
     """C§2: assert_version() exits 78 (CONFIG), facts.json still records why."""
     report = tmp_path / "facts.json"

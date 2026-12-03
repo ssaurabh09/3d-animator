@@ -1,0 +1,153 @@
+# Face map for Snow v4.2 (Blender Studio, CC-BY-4.0) = आरव: face.type pose_actions (spec §7.4 step 4, §7.5).
+# Each channel is a pose of the rig's face controls: loc in metres (bone space), rot in degrees (Euler).
+# Snow is an older CloudRig than Rain (decision #39); ranges come from the drivers on its Action constraints:
+# Jaw rot X + opens; MSTR-Eyelid_Upper loc Y -0.03 closes; MSTR-Eyebrow loc Y +0.02 up / -0.03 down, X in (L -, R +)
+# 0.014; ACT-Lips_Corner loc X wide (L -, R +) 0.06 / narrow 0.03, Y up/down 0.03; ACT-Lips_Corner_Depth loc Z -
+# pushes the corner forward (pucker), range 0.02; MSTR-Lip_*_Center rot X + rolls the lip in (full 120°), - out (90°);
+# MSTR-Lip_Top loc Y + raises the upper lip, MSTR-Lip_Bottom loc Y + lowers the lower lip, loc Z + is forward on both;
+# CheekRaiser loc Y + 0.02; ACT-CheekPuff loc Z - 0.02.
+face_type: pose_actions
+armature: RIG-Snow
+retarget_map: maps/mixamo__cloudrig_snow.json   # spec §7.6 body clips (Mixamo -> CloudRig FK)
+render_settings: {use_raytracing: true, use_fast_gi: true, trace_max_roughness: 0.05}
+contact_sheet: {center: [0, 0, 1.585], ortho_scale: 0.25}
+channels:
+  VIS_sil: {}
+  VIS_PP:
+    MSTR-Lip_Top_Center: {rot: [40, 0, 0]}
+    MSTR-Lip_Bottom_Center: {rot: [40, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [0.005, 0, 0]}
+    ACT-Lips_Corner.R: {loc: [-0.005, 0, 0]}
+  VIS_FF:
+    Jaw: {rot: [2, 0, 0]}
+    MSTR-Lip_Bottom_Center: {rot: [55, 0, 0]}
+    MSTR-Lip_Top: {loc: [0, 0.003, 0]}
+  VIS_TH:
+    Jaw: {rot: [4, 0, 0]}
+    FK-Tongue3: {loc: [0, 0.01, 0]}
+  VIS_DD:
+    Jaw: {rot: [5, 0, 0]}
+    MSTR-Lip_Top: {loc: [0, 0.001, 0]}
+    ACT-Lips_Corner.L: {loc: [-0.006, 0, 0]}
+    ACT-Lips_Corner.R: {loc: [0.006, 0, 0]}
+  VIS_kk:
+    Jaw: {rot: [5, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [-0.01, 0, 0]}
+    ACT-Lips_Corner.R: {loc: [0.01, 0, 0]}
+  VIS_CH:
+    Jaw: {rot: [3, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [0.02, 0, 0]}
+    ACT-Lips_Corner.R: {loc: [-0.02, 0, 0]}
+    ACT-Lips_Corner_Depth.L: {loc: [0, 0, -0.01]}
+    ACT-Lips_Corner_Depth.R: {loc: [0, 0, -0.01]}
+    MSTR-Lip_Top: {loc: [0, 0.002, 0.003]}
+    MSTR-Lip_Bottom: {loc: [0, 0, 0.003]}
+  VIS_SS:
+    Jaw: {rot: [1.5, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [-0.01, 0, 0]}
+    ACT-Lips_Corner.R: {loc: [0.01, 0, 0]}
+  VIS_nn:
+    Jaw: {rot: [3.5, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [-0.008, 0, 0]}
+    ACT-Lips_Corner.R: {loc: [0.008, 0, 0]}
+  VIS_RR:
+    Jaw: {rot: [4, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [0.012, 0, 0]}
+    ACT-Lips_Corner.R: {loc: [-0.012, 0, 0]}
+    ACT-Lips_Corner_Depth.L: {loc: [0, 0, -0.006]}
+    ACT-Lips_Corner_Depth.R: {loc: [0, 0, -0.006]}
+  VIS_aa:
+    Jaw: {rot: [14, 0, 0]}
+    MSTR-Lip_Top: {loc: [0, -0.002, 0]}
+    MSTR-Lip_Top_Center: {rot: [-12, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [-0.004, 0, 0]}
+    ACT-Lips_Corner.R: {loc: [0.004, 0, 0]}
+  VIS_E:
+    Jaw: {rot: [8, 0, 0]}
+    MSTR-Lip_Top: {loc: [0, -0.0015, 0]}
+    MSTR-Lip_Top_Center: {rot: [-8, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [-0.012, 0.002, 0]}
+    ACT-Lips_Corner.R: {loc: [0.012, 0.002, 0]}
+  VIS_I:
+    Jaw: {rot: [5, 0, 0]}
+    MSTR-Lip_Top: {loc: [0, -0.001, 0]}
+    ACT-Lips_Corner.L: {loc: [-0.018, 0.003, 0]}
+    ACT-Lips_Corner.R: {loc: [0.018, 0.003, 0]}
+  VIS_O:
+    Jaw: {rot: [11, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [0.022, 0, 0]}
+    ACT-Lips_Corner.R: {loc: [-0.022, 0, 0]}
+    ACT-Lips_Corner_Depth.L: {loc: [0, 0, -0.012]}
+    ACT-Lips_Corner_Depth.R: {loc: [0, 0, -0.012]}
+    MSTR-Lip_Top: {loc: [0, 0, 0.004]}
+    MSTR-Lip_Bottom: {loc: [0, 0, 0.004]}
+  VIS_U:
+    Jaw: {rot: [4, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [0.027, 0, 0]}
+    ACT-Lips_Corner.R: {loc: [-0.027, 0, 0]}
+    ACT-Lips_Corner_Depth.L: {loc: [0, 0, -0.016]}
+    ACT-Lips_Corner_Depth.R: {loc: [0, 0, -0.016]}
+    MSTR-Lip_Top: {loc: [0, 0, 0.006]}
+    MSTR-Lip_Bottom: {loc: [0, 0, 0.006]}
+  JAW_open:
+    Jaw: {rot: [18, 0, 0]}
+  BLINK_L:
+    MSTR-Eyelid_Upper.L: {loc: [0, -0.03, 0]}
+  BLINK_R:
+    MSTR-Eyelid_Upper.R: {loc: [0, -0.03, 0]}
+  BROW_up:
+    MSTR-Eyebrow.L: {loc: [0, 0.018, 0]}
+    MSTR-Eyebrow.R: {loc: [0, 0.018, 0]}
+  BROW_down:
+    MSTR-Eyebrow.L: {loc: [-0.008, -0.022, 0]}
+    MSTR-Eyebrow.R: {loc: [0.008, -0.022, 0]}
+  EMO_neutral: {}
+  EMO_happy:
+    ACT-Lips_Corner.L: {loc: [-0.02, 0.022, 0]}
+    ACT-Lips_Corner.R: {loc: [0.02, 0.022, 0]}
+    CheekRaiser.L: {loc: [0, 0.015, 0]}
+    CheekRaiser.R: {loc: [0, 0.015, 0]}
+    MSTR-Eyelid_Lower.L: {loc: [0, 0.005, 0]}
+    MSTR-Eyelid_Lower.R: {loc: [0, 0.005, 0]}
+    MSTR-Eyebrow.L: {loc: [0, 0.005, 0]}
+    MSTR-Eyebrow.R: {loc: [0, 0.005, 0]}
+  EMO_sad:
+    ACT-Lips_Corner.L: {loc: [0, -0.02, 0]}
+    ACT-Lips_Corner.R: {loc: [0, -0.02, 0]}
+    MSTR-Eyebrow.L: {loc: [-0.008, 0.006, 0], rot: [0, 0, -12]}
+    MSTR-Eyebrow.R: {loc: [0.008, 0.006, 0], rot: [0, 0, 12]}
+    MSTR-Eyelid_Upper.L: {loc: [0, -0.008, 0]}
+    MSTR-Eyelid_Upper.R: {loc: [0, -0.008, 0]}
+  EMO_angry:
+    MSTR-Eyebrow.L: {loc: [-0.012, -0.024, 0]}
+    MSTR-Eyebrow.R: {loc: [0.012, -0.024, 0]}
+    CheekRaiser.L: {loc: [0, 0.01, 0]}
+    CheekRaiser.R: {loc: [0, 0.01, 0]}
+    ACT-Lips_Corner.L: {loc: [0, -0.012, 0]}
+    ACT-Lips_Corner.R: {loc: [0, -0.012, 0]}
+    MSTR-Eyelid_Upper.L: {loc: [0, -0.006, 0]}
+    MSTR-Eyelid_Upper.R: {loc: [0, -0.006, 0]}
+  EMO_surprised:
+    MSTR-Eyebrow.L: {loc: [0, 0.02, 0]}
+    MSTR-Eyebrow.R: {loc: [0, 0.02, 0]}
+    MSTR-Eyelid_Upper.L: {loc: [0, 0.006, 0]}
+    MSTR-Eyelid_Upper.R: {loc: [0, 0.006, 0]}
+    Jaw: {rot: [7, 0, 0]}
+  EMO_scared:
+    MSTR-Eyebrow.L: {loc: [-0.008, 0.016, 0]}
+    MSTR-Eyebrow.R: {loc: [0.008, 0.016, 0]}
+    MSTR-Eyelid_Upper.L: {loc: [0, 0.006, 0]}
+    MSTR-Eyelid_Upper.R: {loc: [0, 0.006, 0]}
+    ACT-Lips_Corner.L: {loc: [-0.012, -0.01, 0]}
+    ACT-Lips_Corner.R: {loc: [0.012, -0.01, 0]}
+    Jaw: {rot: [3, 0, 0]}
+# Spec §7.4 step 5 extras. Snow's eyes already aim at TGT-Eyes; it follows the clamped gaze point.
+extras:
+  head_bone: FK-Head
+  head_deform_bone: DEF-Head
+  eye_target_bone: TGT-Eyes
+  eye_bones: [DEF-Eye.L, DEF-Eye.R]
+  hand_bones: {L: DEF-Wrist.L, R: DEF-Wrist.R}
+  gaze_limits_deg: {yaw: 35, pitch: 25}
+  head_limits_deg: {yaw: 45, pitch: 25}
+  head_aim_influence: 0.6

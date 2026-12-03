@@ -1,0 +1,35 @@
+# Text prompts for generated body motion (decision #44). The model reads English only; one action per prompt.
+# Plan values map here: `idle`/`talk` per emotion, and every gesture_hint / reaction_id. Edit freely: the prompt is
+# recorded in performance.json with its seed, so a rerun reproduces the take.
+idle:
+  neutral: "a person stands relaxed, shifting weight slightly from one foot to the other"
+  happy: "a person stands relaxed and cheerful, swaying gently"
+  sad: "a person stands with slumped shoulders, looking down"
+  angry: "a person stands tense with arms crossed"
+  surprised: "a person stands alert, leaning back slightly"
+  scared: "a person stands nervously, hunched and fidgeting"
+talk:
+  neutral: "a person stands still and talks, making small hand gestures in front of the stomach"
+  happy: "a person stands still and talks happily, making small open-palm gestures at waist height"
+  sad: "a person talks sadly, with small hand movements and lowered head"
+  angry: "a person talks angrily, pointing and shaking the fist"
+  surprised: "a person talks in surprise, raising both hands"
+  scared: "a person talks nervously, holding the hands close to the chest"
+gestures:
+  namaste: "a person presses both palms together in front of the chest and bows the head slightly"
+  wave: "a person waves with the right hand"
+  point: "a person points forward with the right hand"
+  shrug: "a person shrugs with both shoulders and opens the palms"
+  clap: "a person claps the hands"
+  nod_yes: "a person nods the head yes"
+  shake_no: "a person shakes the head no"
+  thinking: "a person puts the right hand on the chin, thinking"
+  laugh: "a person laughs, leaning back and holding the belly"
+  surprised: "a person jumps back in surprise, hands up"
+  angry: "a person stomps the foot angrily"
+  sad_idle: "a person hangs the head sadly"
+  call_out: "a person cups the hands around the mouth and calls out"
+  dance: "a person dances happily"
+  sit_down: "a person sits down"
+  stand_up: "a person stands up from sitting"
+  walk: "a person walks forward"

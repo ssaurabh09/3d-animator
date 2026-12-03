@@ -105,7 +105,9 @@ def build(case, out_dir):
     clear_scene()
     rigged = case not in ("synth_c_static", "synth_mixamo")
     arm = make_rig() if rigged else None
-    body = mesh("primitive_cylinder_add", "Body", radius=0.2, depth=1.4, location=(0, 0, 0.75))
+    body = mesh("primitive_cylinder_add", "Body", radius=0.2, depth=1.4, location=(0, 0, 0.70))  # feet at z=0
+    # Red only in the shader (no texture, grey viewport colour): previews must show shader colours.
+    body.active_material.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.8, 0.02, 0.02, 1)
     head = mesh("primitive_uv_sphere_add", "Head", radius=0.18, location=(0, 0, 1.62))
     parts = [body, head]
     if case != "synth_c_static":
@@ -134,6 +136,17 @@ def build(case, out_dir):
             shutil.copyfile(os.path.join(out_dir, "synth_a_arkit", "synth_a_arkit.fbx"),
                             os.path.join(folder, "rigged.fbx"))
     elif case == "blend_char":
+        # A packed 64 px texture on the head, so certification's texture downscale has something to act on.
+        gen = bpy.data.images.new("skin_gen", 64, 64)
+        png = os.path.join(folder, "skin_tex.png")
+        gen.filepath_raw, gen.file_format = png, "PNG"
+        gen.save()
+        img = bpy.data.images.load(png)  # a FILE image like a real download's, then packed and the PNG removed
+        img.name = "skin_tex"
+        img.pack()
+        os.remove(png)
+        node = head.active_material.node_tree.nodes.new("ShaderNodeTexImage")
+        node.image = img
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(folder, f"{case}.blend"), copy=True)
     else:
         bpy.ops.wm.obj_export(filepath=os.path.join(folder, f"{case}.obj"))

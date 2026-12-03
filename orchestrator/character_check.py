@@ -30,7 +30,8 @@ from .licences import LicenceVerdict, check_source, credit_line, source_licence_
 from .settings import Settings
 
 CHECKER_VERSION = "p0.2"
-MODEL_EXTS = [".blend", ".fbx", ".glb", ".gltf", ".vrm", ".usdz", ".usdc", ".usd", ".usda", ".obj"]
+# Preference order: self-contained formats first, because a separate-texture FBX often loses its textures.
+MODEL_EXTS = [".blend", ".glb", ".gltf", ".vrm", ".fbx", ".usdz", ".usdc", ".usd", ".usda", ".obj"]
 TIER_ORDER = {"A": 3, "B": 2, "C": 1, "FAIL": 0}
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]{1,30}$")
 VERSION_SUFFIX_RE = re.compile(r"_v\d+$")
@@ -68,19 +69,20 @@ def _bad_zip(zip_path: Path, why: str) -> StageError:
     return StageError(f"Cannot use {zip_path.name}: {why}", exitcodes.INVALID_INPUT)
 
 
-def _safe_extract(zip_path: Path, dest: Path, cfg: dict, budget: dict) -> None:
+def _safe_extract(zip_path: Path, dest: Path, cfg: dict, budget: dict, prefix: str = "") -> None:
     """Extract an untrusted zip after checking every header (spec §2.5, C§4.4).
 
     Rejects absolute or '..' members, symlinks, encryption, more than max_members entries, more than
     max_unzipped_mb in total (shared through `budget` with nested archives), a member compressed more than
     max_ratio:1, or not enough free disk. Every problem is a StageError(INVALID_INPUT) for this item only.
+    With `prefix`, only members whose path contains that folder (e.g. "glTF/") are checked and extracted.
     """
     max_bytes = int(cfg.get("max_unzipped_mb", 4096)) << 20
     max_members = int(cfg.get("max_members", 20000))
     max_ratio = float(cfg.get("max_ratio", 200))
     try:
         with zipfile.ZipFile(zip_path) as zf:
-            infos = zf.infolist()
+            infos = [i for i in zf.infolist() if not prefix or f"/{prefix}" in f"/{i.filename}"]
             budget["members"] = budget.get("members", 0) + len(infos)
             budget["bytes"] = budget.get("bytes", 0) + sum(i.file_size for i in infos)
             if budget["members"] > max_members:
@@ -105,7 +107,7 @@ def _safe_extract(zip_path: Path, dest: Path, cfg: dict, budget: dict) -> None:
             free = shutil.disk_usage(dest).free
             if budget["bytes"] > 0.8 * free:
                 raise _bad_zip(zip_path, f"needs {budget['bytes'] >> 20} MB but only {free >> 20} MB are free")
-            zf.extractall(dest)
+            zf.extractall(dest, members=infos)
     except StageError:
         raise
     except (zipfile.BadZipFile, zipfile.LargeZipFile, RuntimeError, NotImplementedError, EOFError, OSError,
@@ -500,10 +502,11 @@ def grade(facts: dict, source: dict, cfg: dict, *, incomplete: str | None = None
 
     # Untrusted content (spec §2.5): reported, never executed
     sc = facts.get("scripts") or {}
-    auto, drivers = sc.get("auto_run_texts") or [], int(sc.get("python_drivers") or 0)
+    # Simple-expression drivers evaluate without Python, so -Y does not block them; only complex ones matter.
+    auto, drivers = sc.get("auto_run_texts") or [], int(sc.get("python_drivers_complex") or 0)
     if auto or drivers or sc.get("autoexec_fail"):
         add("embedded_scripts", "warn",
-            f"{len(auto)} auto-run text(s), {drivers} python driver(s)"
+            f"{len(auto)} auto-run text(s), {drivers} python-only driver(s)"
             f"{', auto-run blocked' if sc.get('autoexec_fail') else ''} - NOT executed; audit before certification")
         claude_steps.append("Audit embedded scripts/drivers; bake them away or record requires_autoexec.")
     if sc.get("linked_libraries"):

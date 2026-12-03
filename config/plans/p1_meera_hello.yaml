@@ -1,0 +1,34 @@
+# P1 exit plan (spec §15): a ~10 s Hindi monologue by मीरा, rendered natively in both formats.
+# Hand-written subset of the v2 plan (C§3.0); run with: python -m orchestrator.main run-plan config/plans/p1_meera_hello.yaml
+schema_version: "2.0"
+episode_id: ep_0001
+language: hi
+format_profile_id: landscape_1920x1080
+also_render: [shorts_1080x1920]
+scenes:
+  - scene_id: sc1
+    environment_id: garden_v1
+    lighting_preset: sunny_day
+    cast:
+      - {character_id: meera_rain_v1, initial_marker: spot_A, initial_posture: stand}
+    timeline:
+      - type: line
+        id: l1
+        speaker: meera_rain_v1
+        addressee: camera
+        tts_text: "नमस्ते दोस्तों! मेरा नाम मीरा है।"
+        subtitle_text: "नमस्ते दोस्तों! मेरा नाम मीरा है।"
+        emotion: happy
+        intensity: 0.7
+        pause_after_ms: 300
+        gesture_hint: namaste
+      - type: line
+        id: l2
+        speaker: meera_rain_v1
+        addressee: camera
+        tts_text: "आज मैं आपको अपने बगीचे की एक छोटी-सी कहानी सुनाऊँगी।"
+        subtitle_text: "आज मैं आपको अपने बगीचे की एक छोटी-सी कहानी सुनाऊँगी।"
+        emotion: happy
+        intensity: 0.6
+        pause_after_ms: 0
+        gesture_hint: none

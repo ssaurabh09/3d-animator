@@ -155,6 +155,33 @@ Pydantic model `orchestrator/models/trace.py`; generated schema `schemas/resolve
 
 Each channel holds one value in 0-1 per frame. Channel ids are spec §7.5's.
 
+- **Implemented 2026-12-03** (`workers/align.py` in `venvs/align`, maths in `workers/lipsync_core.py`, runner
+  `orchestrator/align.py`): `channels` holds every `VIS_*` (including `VIS_sil`) and `JAW_open`; each frame's VIS
+  values sum to 1 (PP keeps its window max, so short closures survive). Extra keys: `duration_s`, `rms` (per frame,
+  unshifted), `words` (`word, start_s, end_s, mean_logp`), `segments` (`viseme, start_s, end_s`), `dropped_chars`.
+- **Method:** text → the model's character vocabulary (nukta letters split, digits dropped and reported) → CTC
+  Viterbi forced alignment (own implementation; blank token `<s>` for this model) → epitran `word_to_tuples` per
+  character with schwa deletion taken from `transliterate` (`<ons>` stripped, anusvara `N` → the nasal spoken) →
+  Oculus-15 → smoothstep curves at 100 Hz → 24 fps with `lead_frames` → `JAW_open = openness × (0.6 + 0.4 × RMS)`, RMS
+  taken at frame + lead. Each word runs to the next word's onset, at most 0.25 s past its last character. All
+  timings move earlier by `align.ctc_offset_s` (0.04 s; measured CTC latency).
+- **`lipsync_qc` checks** (`qc/lipsync_qc.json`, ids `<line_id>.<check>`): `bilabial_closure` (every PP segment
+  reaches 0.9), `word_frames` (≥ 2), `word_alignment` (word mean log-prob ≥ `min_word_logp`), `jaw_rms_r` (r within
+  lead ±1 ≥ `jaw_rms_r_min`), `jaw_sync` (the r peak over ±`jaw_lag_search_frames` lies within lead ±1),
+  `viseme_rate` (dominant changes/s ≤ 12).
+
+### 3.3b Performance per line (implemented 2026-12-03, `orchestrator/performance.py`)
+
+`perform_line(lipsync, emotion, intensity, seed)` returns one value per frame: `channels` (`BLINK_L`, `BLINK_R`,
+`BROW_up`, `EMO_<emotion>` unless neutral), `head` and `gaze` (`yaw_deg`, `pitch_deg`: offsets from looking at the
+addressee; + yaw = towards the character's left, + pitch = up), `events` (`blink`, `emphasis`, `nod`, `saccade`), and
+`fps, frame_count, seed, emotion, intensity`. Seed: `line_seed(episode, scene, event, character)` (sha1). Rules:
+blink near the line start then exponential gaps clamped to 1.5-7 s (60 ms close, 120 ms open); brows 0.45-0.7 on the
+loudest word of each phrase (phrases split at pauses ≥ 0.2 s) plus 0.12 × loudness; a nod (2.5-4°) at each phrase end
+and a 1.5° dip on the stressed word; sway ±2° yaw, ±1° pitch; saccades of 2-4° yaw every 0.8-2.5 s, held 0.25-0.6 s;
+emotion at 0.6-0.9 with ±0.08 drift, × (1 − 0.6 × PP/U/O/FF weight). The build stage turns head angles into
+`head_target` positions (divided by the rig's `head_aim_influence`) and gaze into `eye_target` positions.
+
 ### 3.4 Resolved block and TTS records
 
 The resolver adds this block to `resolved_plan.json`; orchestrator-only fields never come from the LLM.
@@ -173,6 +200,15 @@ The resolver adds this block to `resolved_plan.json`; orchestrator-only fields n
 
 - `LineSpec`: `line_id, tts_text, voice_id, emotion, intensity, delivery, seed, ref_wav, ref_text, out_wav`.
 - `LineResult`: `line_id, wav, duration_s, sample_rate, engine, model_revision, seed, attempt, sha256, error`.
+- **Engine fields** the TTS stage adds to each LineSpec from `config/voices.yaml`: `builtin_voice` (the engine's named
+  voice) or `ref_wav` + `ref_text` (cloning), and `lang_code` (default `hi`). Workers may add `gen_s` to a LineResult.
+- **Worker call** (implemented for `maya2`): `<venv>/bin/python -I workers/tts_<engine>.py --in tts/<engine>_in.jsonl
+  --out tts/<engine>_results.jsonl --revision <pinned sha> --attempt <n>` (via `orchestrator/worker_runner.py`), with only `PATH, HOME, TMPDIR, LANG, HF_HOME`
+  plus `HF_HUB_OFFLINE=1` in the environment. The file path replaces `-m workers.<n>`, because `-I` keeps the repo
+  off `sys.path`. Exit 78 = model cannot load (CONFIG), a signal = 75, a timeout = 75, any other failure = 66; a single
+  failing line sets its `error` and the batch continues. Output WAVs are 48 kHz mono s16, written atomically.
+- **Determinism:** the same `tts_text`, voice and seed give byte-identical audio. Maya 2's first generation in a
+  process differs from later ones, so the worker warms up once after loading.
 
 ## 4. `check-character`
 
@@ -180,7 +216,7 @@ The resolver adds this block to `resolved_plan.json`; orchestrator-only fields n
 
 - One or more PATHs (folder, model file or `.zip`), or `--all` (sub-folders of `assets/incoming/` only).
 - The folder name is the intake name, `^[a-z][a-z0-9_]{1,30}$`, with no version suffix.
-- Formats in priority order: `.blend`, `.fbx`, `.glb`, `.gltf`, `.vrm` (imported as glTF, VRM metadata ignored), `.usd*`, `.obj`. `.dae` is a FAIL (removed in 5.x). `rigged.*` is the Mixamo body-rig donor.
+- Formats in priority order: `.blend`, `.glb`, `.gltf`, `.vrm` (imported as glTF, VRM metadata ignored), `.fbx`, `.usd*`, `.obj`. Self-contained formats come before FBX, whose textures often ship separately. `.dae` is a FAIL (removed in 5.x). `rigged.*` is the Mixamo body-rig donor.
 - `source.yaml`: required `title, url, author, licence`; optional `age_group: child|teen|adult|elder`, `gender: female|male`, `intended_role: lead|supporting|extra`, `tags: []`, `notes`. No `name` field. If the file is missing, a template is written and the licence is PENDING.
 - `licence_page.png|jpg|pdf`: a warning at check time, required at certification.
 
@@ -230,8 +266,173 @@ Names are lowercased with non-alphanumerics removed. The lists live in `blender_
 
 `tests/fixtures/make_test_characters.py` [P0-Mac] must produce, and a `blender`-marked test must assert: `synth_a_arkit` A, `synth_b_vrm` B, `synth_c_static` C, `synth_nc` FAIL, `synth_mixamo` A. Add `blend_char` and `zipped_char` (they have results under `workspace/character_checks/` but are not in the fixture's docstring).
 
+### 4.6 `certify-character` (P1: face, extras, normalize and registry implemented)
+
+- **Command:** `python -m orchestrator.main certify-character <name> --face-map <map> --id <character_id> --name-hi
+  <देवनागरी>`; the id matches `<name>_<dl|rain|snow|mpfb>_v<n>` (S§7.4 step 8) and the name contains Devanagari,
+  else exit 2.
+- **Gate:** `assets/incoming/<name>/` holds exactly one `.blend`; `workspace/character_checks/<name>/report.json` has
+  `final_tier` A or B, its `licence_page` check passed (decision #15), and its `sha256` for that file matches
+  the current bytes. Otherwise exit 65.
+- **Face map** `config/face_maps/<map>.yaml`: `face_type: pose_actions` (only type built so far), `armature`,
+  `render_settings` (EEVEE `use_raytracing`, `use_fast_gi`, `trace_max_roughness`, saved into the scene),
+  `contact_sheet: {center, ortho_scale}`, `channels` with exactly the S§7.5 list (`face_names.FACE_CHANNELS`), each
+  mapping bone → `{loc: [m, m, m], rot: [deg, deg, deg]}` (bone space; `rot` needs an Euler bone).
+- **Build** (`blender_engine/certify.py`, opened with `-Y`): per channel a single-key Action `FACE-<channel>` with one
+  slot, on its own NLA track: `blend_type='COMBINE'`, `extrapolation='HOLD'`, `use_animated_influence=True`,
+  influence keyed 0 at frame 1, strip length `certify.face_strip_frames` (influence curves run in strip time, so keys
+  outside the strip are ignored; the build stage may shorten it to the job length). A missing bone or `rot` on a quaternion bone is exit 65. Every non-empty channel must
+  move some deformed vertex ≥ `certify.min_channel_move_mm` (0.5) and the face must return to rest, else exit 66.
+- **Extras** (optional `extras:` in the map; S§7.4 step 5): `head_bone`, `head_deform_bone`, optional
+  `eye_target_bone`, `eye_bones` (head→tail = look direction), `hand_bones: {L, R}`, `gaze_limits_deg` and
+  `head_limits_deg` (`yaw`, `pitch` in (0, 90)), `head_aim_influence` (0, 1]. Built as Empties `CHR-<id>.eye_target`,
+  `.head_target`, `.gaze_frame`/`.gaze_pivot`/`.gaze_point` (pivot: Damped Track + LOCAL Limit Rotation under a
+  world-aligned frame on the head deform bone; object LOCAL space ignores `matrix_parent_inverse`), and sockets
+  `.socket.hand_L/R`, `.socket.head_top` parented to bones. The head bone gets Damped Track (forward axis detected
+  as the ±X/±Z axis nearest world −Y) plus a LOCAL Limit Rotation. With `eye_target_bone` it copies the gaze point's
+  location; otherwise the eye bones Damped Track it. Contract checks (exit 66 on failure): gaze error ≤
+  `gaze_max_error_deg` for a target inside the limits; the head turns towards it; for a target 90° to the side, head
+  yaw and the eyes' mean yaw relative to the head stay within their limits + `limit_tolerance_deg`. Rest heights
+  (eye, head top) are reported. Seated heights and sit calibration wait for the body animation library.
+- **Normalize** (S§7.4 step 2, before saving; any problem is exit 65): the armature's top-level collection is renamed
+  `CHR-<id>` (or created, gathering the rig and its deformed meshes from wherever they are); every `CHR-<id>.*` Empty
+  moves into it; the armature gets the custom property `character_id`; unpacked images are packed (missing → exit 65);
+  FILE images larger than `certify.max_texture_px` are downscaled and repacked; UDIM images need every tile file
+  (missing → exit 65), and oversized tiles are downscaled into `workspace/certify/<name>/udim/` and packed; the
+  armature must have an identity transform and the lowest deformed vertex must be within `certify.feet_tolerance_m` of
+  z = 0. Nothing else is moved or applied.
+- **Registry** (S§7.4 step 8): the certified file is copied to `assets/characters/<id>/<id>.blend`;
+  `config/registry/characters/<id>.yaml` records `display_name_hi`, tier, age_group, gender, `voice_id` (null until
+  the TTS bake-off), blend and source sha256, collection, armature, rig type and `retarget_map` (null until S§7.6),
+  face type/map/channels, eye/head targets, sockets, heights (`seated_eye` null), render_settings, auto-exec fields,
+  licence and credit, and the contract-check values. `config/licences.yaml` gets `assets.<id>: {url, licence,
+  attribution, sha256, modified}` with its comments kept (`assets:` must stay the last top-level key).
+- **Outputs** (`workspace/certify/<name>/`): `<name>_certified.blend`, `face_report.json` (per-channel bones, fcurves,
+  `moved_mm`; `blend_sha256`, tier, credit line, `requires_autoexec`, `autoexec_texts`), `contact_sheet.png`
+  (channels in list order, 6 per row), `tiles/`, `logs/`.
+- **Settings keys** (`settings.yaml: certify`): `timeout_s: 1800`, `sheet_tile_px: 320`, `min_channel_move_mm: 0.5`, `face_strip_frames: 100000`, `gaze_max_error_deg: 5.0`, `limit_tolerance_deg: 1.0`, `max_texture_px: 2048`, `feet_tolerance_m: 0.02`.
+
+### 4.7 `retarget-clips` (spec §7.6, implemented 2026-12-03)
+
+- **Command:** `python -m orchestrator.main retarget-clips --character <character_id>`. Reads the registry entry
+  (blend + sha256, `rig.retarget_map`) and `assets/raw/mixamo/*.fbx`: binary FBX only (`Kaydara FBX Binary`), no
+  symlinks, ≤ `animation.max_clip_mb`. File names follow `docs/MIXAMO_CLIPS.md`; `talk_<a|b|c>` = action `talk`,
+  variant 1-3, every other stem is its own action id, variant 1.
+- **Map** `maps/mixamo__<rig>.json`: `target_armature`, `source_prefix`, `root {source, target}`, `bones {mixamo:
+  control}`, `properties {pose bone: {prop: value}}` (Rain: every limb to FK).
+- **Bake** (`blender_engine/retarget.py`, `-Y`): set the properties and `update_tag()` the armature (a Python-set
+  custom property does not re-run drivers otherwise); clear every stored pose (Rain ships a hidden pose on its left
+  FK limbs); mute Damped Track / Limit Rotation on mapped controls (certification's aim layers) while baking. Each
+  control's world rotation = (source pose ⊗ source rest⁻¹) ⊗ target rest, set parent-first per hierarchy depth; the
+  root also takes the hips translation × leg-length ratio. Source frames are read at fractional times
+  (`first + k × src_fps / 24`; the FBX importer sets the scene to the file's fps and keeps its frame numbers). Keys go
+  into `BODY-<action_id>__v<variant>` (one slot, channelbag fcurves, frames 1..N at 24 fps).
+- **Sources** (2026-12-03): Mixamo FBX in `assets/raw/mixamo/` (map `maps/mixamo__<rig>.json`) plus every
+  `config/clip_sources/<source>.yaml` (`source, licence, files {key: {zip, member}}, clips [[file, source_action,
+  action_id, variant, posture]]`) whose map `maps/<source>__<rig>.json` exists; only the exact listed zip members are
+  extracted (no `..`/absolute paths, ≤ `max_clip_mb`) to `workspace/animations/<id>/packs/`. Each clip carries its own
+  `map`, `source_action` (one glTF holds many actions; the importer's NLA stash is cleared), `source`, `licence`,
+  `posture`. Two clips with the same action and variant are exit 65.
+- **Bake details:** every object except the target armature is disabled in the viewport while baking (meshes out of
+  the per-frame updates: about 30× faster) and restored for the contact sheet. Per frame: one pass of
+  `pose_bone.matrix` in parent-depth order, then correction passes `basis ← basis · final⁻¹ · want` until every control
+  is within 0.01° (≤ 6 passes); the matrix setter ignores a bone's own constraints, and CloudRig parents toes through
+  an ARMATURE constraint and arms through hinge bones.
+- **Checks per clip:** `max_error_deg` (baked vs source-derived control rotations at 3 frames; must be ≤
+  `animation.max_error_deg`, else the clip is reported bad, exit 66), `end_mismatch_deg` and `loopable` (≤ 5°).
+- **Outputs:** `assets/animations/<rig>/body_library.blend` (actions with fake users), `config/registry/actions.yaml`
+  (per rig × action × variant: action, library + sha256, frames, duration_s, posture, loopable, source file, licence,
+  max_error_deg; other rigs' entries are kept), `workspace/animations/<id>/` (report, `contact_sheet.png` with first,
+  middle and last frame per clip, logs).
+- **Build-stage rules this implies:** play body clips on a cleared pose, with the map's properties set (and the
+  armature tagged), and the aim layers active on top.
+
+### 4.8 `make-set` (spec §7.7, implemented 2026-12-03)
+
+- **Command:** `python -m orchestrator.main make-set <environment_id>`; layout `config/sets/<id>.yaml`
+  (`environment_id, title, source, licence, kit {zip, folder}, ground {size_m, color}, sky {zenith, horizon,
+  strength}, lighting_presets {name: {sun_energy, sun_elevation_deg, sun_azimuth_deg, sun_color}}, markers {name: [x,
+  y, facing_deg]}, pieces [[piece, x, y, rot_z_deg, scale]], scatter {seed, count, radius_m, keep_clear_m,
+  keep_clear_path, pieces [[piece, scale]]}`).
+- Only zip members under `kit.folder` are extracted (same safety checks as intake) to `workspace/sets/_kits/<source>/`.
+  `blender_engine/make_set.py` imports each piece once (hidden `SET-kit_library`), places linked duplicates in
+  `SET-<id>`, adds ground, gradient sky, `SET-sun`, marker Empties and `axis_A_B`, downscales images to
+  `certify.max_texture_px` and packs them. Outputs `assets/environments/<id>/<id>.blend`,
+  `config/registry/environments/<id>.yaml` (blend, sha256, markers, lighting presets with values, scatter seed) and a
+  `licences.yaml` entry. Safe-zone Empties wait for the P2 calibration.
+
+### 4.9 `run-plan` (spec §3.1 stages 6-19, P1 subset implemented 2026-12-03)
+
+- **Command:** `python -m orchestrator.main run-plan <plan.yaml|json> [--format F]... [--preset mac]`. The plan is the
+  C§3.0 subset: one scene, standing cast, `line` events (`speaker, addressee, tts_text, subtitle_text, emotion,
+  intensity, pause_after_ms, gesture_hint`). Job folder `workspace/jobs/<episode_id>/`; TTS wavs and lipsync are
+  reused when present; frames resume (PNGs without IEND and the newest one are redone).
+- **Timeline:** lead-in `episode.lead_in_s`, lines in order with their pauses, tail `episode.tail_s`.
+- **Face:** each speaker's lines are laid on one scene-long lipsync, and `perform_line` runs once over it (blinks,
+  brows, nods, sway, saccades continue through gaps); `EMO_<emotion>` comes per line, masked under its visemes;
+  `JAW_open × episode.jaw_gain`.
+- **Body:** idle between lines, the `gesture_hint` clip landing `episode.gesture_lead_frames` before its line, talk during
+  the line; strips alternate on `BODY-A`/`BODY-B` and fade in over `episode.body_blend_frames`. Idle and talk use the
+  variants in `episode.IDLE_VARIANTS` (idle v3/v4 need props); a missing clip is exit 65.
+- **Generated body (decision #44, default when `motion.engine` is set):** the same idle / gesture / talk timing becomes
+  text prompts (`config/motion_prompts.yaml`: idle and talk per emotion, one per gesture), split into blocks of
+  `motion.min_block_s`–`max_block_s` that sum exactly to the scene (`orchestrator/motion.py: motion_blocks`), and one
+  continuous take is generated: `venvs/sprongmotion/bin/sprongmotion_gen MODEL blocks.tsv out.bvh` (built from
+  `workers/sprongmotion_gen.c` against the pinned runtime; model sha256 checked; exit 66 rejected, 78 no model).
+  `retarget.py` imports the BVH with `maps/sprongmotion__<rig>.json` (`align_rest`: each source rest bone is swung
+  onto its target's rest direction, as SprongMotion's arms hang down; `facing`: the source turns so its left hip is
+  +X) into `jobs/<id>/motion/<scene>_<name>.blend`; the root height is the source pelvis height over the floor ×
+  leg ratio (BVH rests end at the ankles, so ankle clearance is measured from the motion). The take plays as a
+  single strip. Prompts and seeds are recorded in `performance.json`.
+- **Map options for generated sources:** `swing_only` (source bones whose roll is unreliable copy only their change of
+  direction), `collision {body: [deform bones], arms: {L|R: {chain: [controls], points: [deform bones]}},
+  margin_m}`: after each frame's solve the upper arm is swung (≤ 6 steps) until every point clears the body capsules
+  (radius = 75th-percentile distance of the vertices weighted > 0.5 to each body bone).
+- **More map options:** `smooth_sigma_frames` (Gaussian on the source clip's keys before transfer; quaternions
+  sign-continuous and renormalized), `seat_clearance_m` (pelvis above a seat). `collision` is now
+  `{limbs: {name: {chain, points, avoid: [deform bones]}}, margin_m}`; capsule radii are measured per avoided bone.
+- **Sitting on anything:** markers named `seat_<name>` get z from a ray straight down in make-set (registry
+  `seats: {name: height}`). A clip with `seat {height, clearance}` gets a per-frame root lift = w × (height +
+  clearance − seated pelvis), w = how far the pelvis has dropped from standing (90th/5th percentiles); the report's
+  `sit {seated, seated_frames, pelvis_xy, lift_m}` lets the caller place the character so the seated pelvis lands on
+  the marker. `floor` = height 0. Reel rows take an optional 4th item: a marker or `floor`.
+- **Placements:** `characters[].placements [{frame, marker}]` key the character's root objects with constant
+  interpolation (aim targets follow per frame); `camera.follow.cuts` stops smoothing across those frames.
+- **Camera follow:** `camera.follow {armature, bone, smooth_s}` keys the camera to dolly with the bone's ground
+  position, moving-average smoothed (spec §4.8).
+- **Camera:** one locked-off MCU per format from `cameras.<preset_set>.mcu` (scaled by the speaker's eye height);
+  eyes and head address the camera of the format being built.
+- **Build** (`blender_engine/build_scene.py`, opened on the set with `-Y`): reads `scenes/build_<fmt>.json` (made from
+  the trace; replaces C§8's `--trace/--format` pair) and appends `CHR-<id>`, moves its root objects to the marker,
+  sets the retarget map's IK/FK properties, adds body strips and per-frame FACE influence keys, keys the head and
+  eye targets, adds `CAM-main`, render settings (`render_presets.<preset>`, incl. `resolution_percentage`) and the
+  frame path; `use_overwrite = False`.
+- **Mix:** a sample-accurate dialogue stem, exactly N/24 s; if the peaks leave no room for a linear gain, it is raised
+  and limited (`alimiter` at TP − 1.5 dB, gain grown until the rest fits), then two-pass `loudnorm` to
+  `episode.episode_lufs`/`true_peak_db`/`lra`; anything but `normalization_type=linear` is exit 66.
+- **Subtitles / encode / QC:** one cue per line → `subs/<fmt>.ass`, the C§8 encode → `out/<episode_id>_<fmt>.mp4`,
+  `basic_video_qc` → `qc/final_qc_<fmt>.json`; `run_report.json` summarises.
+
+### 4.10 `motion-reel` (decision #44, implemented 2026-12-03)
+
+- **Command:** `python -m orchestrator.main motion-reel <reel.yaml> [--preset mac]`; reel file
+  `config/reels/<id>.yaml`: `reel_id, character_id, environment_id, lighting_preset, seed, takes [[caption, seconds,
+  prompt]]`. Each take is one generated block (seed + index), all retargeted in one Blender run
+  (`motion.generate_takes`), played back to back at `spot_A` under a wide locked-off camera (`cameras.<set>.wide`),
+  blinks/head/gaze from `perform_line` on silence, captions as ASS, silent audio →
+  `workspace/jobs/<reel_id>/<reel_id>.mp4` (`takes.json` records prompts and seeds). Frames resume like run-plan.
+
 ## 5. Settings and config keys
 
+- **`animation`:** `timeout_s: 3600`, `max_clip_mb: 200`, `max_error_deg: 1.0`.
+- **`align`:** `venv`, `worker`, `revision` (vakyansh refs/pr/4 safetensors, 789d0679), `timeout_s`, `fps: 24`,
+  `lead_frames: 1`, `ctc_offset_s: 0.04`. Gates in `quality_gates.yaml: lipsync`.
+- **`tts.engines.<engine>`:** `venv`, `worker`, `revision` (pinned model sha), `timeout_s`. `maya2`: `venvs/tts_maya2`,
+  `workers/tts_maya2.py`, `maya-research/maya2-native@87a83efd…`, 1800 s. Voices live in `config/voices.yaml`
+  (`voices.<voice_id>: {character_id, engine, lang, builtin_voice | reference: {wav, text}, credit}`).
+- **`blender`:** `required_version: [5, 2]`, `timeout_s: 3600`, `gpu_backend: ""` (empty = Blender's default, else
+  `opengl`/`vulkan` on Linux or `metal` on the Mac; env `BLENDER_GPU_BACKEND` overrides it; an unknown value is exit 78).
+  `run_blender` passes it as `--gpu-backend <value>` before the `.blend` and `-P`.
 - **`format_profiles.<id>`:** `width, height, fps, duration_s: [min, max]`, `safe_zone: {top, bottom, left, right}` (fractions), `subtitle: {alignment: 2, margin_v, font_size, max_lines: 2, max_chars_per_line, max_cps: 20}`, `camera_preset_set`. Shorts: safe zone 0.10/0.27/0.05/0.13, 20 characters per line. Landscape: 0.05 on every side, 38 characters per line. Test profiles: `smoke_1280x720`, `golden_320x180`, `golden_180x320`.
 - **Format camera rules:** lenses (start): Shorts 24-28 mm wides, 35-50 mm singles, 50-65 mm CU; landscape 24-28, 35, 50 and 65-85 mm. Composition: Shorts singles dominate, eyes in the upper middle of the safe zone, no side-by-side wides; landscape Toric two-shots with A at x=0.33 and B at x=0.67.
 - **ffmpeg self-check (`check_ffmpeg()`):** the version line matches `ffmpeg version n?9.1`; filters `ass, loudnorm, ebur128, blackdetect, freezedetect, silencedetect, sidechaincompress, libvmaf` exist; `-version` lists `--enable-libass` and `--enable-libharfbuzz`. Any miss is 78.

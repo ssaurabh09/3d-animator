@@ -1,0 +1,22 @@
+# Voice table (spec §8, C§3.4). One entry per voice_id; the engine is set per voice, never globally.
+# A voice uses either `builtin_voice` (the engine's own named voice) or `reference: {wav, text}` (cloning from a
+# consented recording in assets/voices/<voice_id>/, see docs/VOICE_RECORDING.md). Seeds come from the resolver.
+voices:
+  meera:
+    character_id: meera_rain_v1
+    engine: maya2
+    lang: hi
+    builtin_voice: Vaidehi     # placeholder until the user's recordings exist (decision #25)
+    credit: "Voice: Maya 2 Native (Maya Research, Apache-2.0); Mimi codec by Kyutai (CC-BY-4.0)"
+  aarav:
+    character_id: aarav_snow_v1
+    engine: maya2
+    lang: hi
+    builtin_voice: Ritvik      # placeholder until recordings exist (decision #25); user's pick of 4 (decision #40)
+    credit: "Voice: Maya 2 Native (Maya Research, Apache-2.0); Mimi codec by Kyutai (CC-BY-4.0)"
+  ananya:
+    character_id: ananya_dl_v1
+    engine: maya2
+    lang: hi
+    builtin_voice: Charvi      # placeholder until recordings exist (decision #25); user's pick of 4 (decision #42)
+    credit: "Voice: Maya 2 Native (Maya Research, Apache-2.0); Mimi codec by Kyutai (CC-BY-4.0)"

@@ -1,0 +1,30 @@
+{
+  "schema": "retarget_map.1",
+  "source": "mixamo",
+  "target_rig": "cloudrig_rain",
+  "target_armature": "RIG-rain",
+  "source_prefix": "mixamorig:",
+  "root": {"source": "Hips", "target": "MSTR-Pelvis"},
+  "bones": {
+    "Spine": "FK-Spine", "Spine1": "FK-RibCage", "Spine2": "FK-Chest", "Neck": "FK-Neck", "Head": "FK-Head",
+    "LeftShoulder": "MSTR-Clavicle.L", "LeftArm": "FK-Upperarm.L", "LeftForeArm": "FK-Forearm.L", "LeftHand": "FK-Hand.L",
+    "RightShoulder": "MSTR-Clavicle.R", "RightArm": "FK-Upperarm.R", "RightForeArm": "FK-Forearm.R", "RightHand": "FK-Hand.R",
+    "LeftUpLeg": "FK-Thigh.L", "LeftLeg": "FK-Shin.L", "LeftFoot": "FK-Foot.L", "LeftToeBase": "FK-Toe.L",
+    "RightUpLeg": "FK-Thigh.R", "RightLeg": "FK-Shin.R", "RightFoot": "FK-Foot.R", "RightToeBase": "FK-Toe.R",
+    "LeftHandThumb1": "FK-Thumb1.L", "LeftHandThumb2": "FK-Thumb2.L", "LeftHandThumb3": "FK-Thumb3.L",
+    "LeftHandIndex1": "FK-Index1.L", "LeftHandIndex2": "FK-Index2.L", "LeftHandIndex3": "FK-Index3.L",
+    "LeftHandMiddle1": "FK-Middle1.L", "LeftHandMiddle2": "FK-Middle2.L", "LeftHandMiddle3": "FK-Middle3.L",
+    "LeftHandRing1": "FK-Ring1.L", "LeftHandRing2": "FK-Ring2.L", "LeftHandRing3": "FK-Ring3.L",
+    "LeftHandPinky1": "FK-Pinky1.L", "LeftHandPinky2": "FK-Pinky2.L", "LeftHandPinky3": "FK-Pinky3.L",
+    "RightHandThumb1": "FK-Thumb1.R", "RightHandThumb2": "FK-Thumb2.R", "RightHandThumb3": "FK-Thumb3.R",
+    "RightHandIndex1": "FK-Index1.R", "RightHandIndex2": "FK-Index2.R", "RightHandIndex3": "FK-Index3.R",
+    "RightHandMiddle1": "FK-Middle1.R", "RightHandMiddle2": "FK-Middle2.R", "RightHandMiddle3": "FK-Middle3.R",
+    "RightHandRing1": "FK-Ring1.R", "RightHandRing2": "FK-Ring2.R", "RightHandRing3": "FK-Ring3.R",
+    "RightHandPinky1": "FK-Pinky1.R", "RightHandPinky2": "FK-Pinky2.R", "RightHandPinky3": "FK-Pinky3.R"
+  },
+  "properties": {
+    "Properties_IKFK": {"ik_spine": 0.0, "ik_arm_left": 0.0, "ik_arm_right": 0.0, "ik_leg_left": 0.0,
+                        "ik_leg_right": 0.0, "ik_fingers_left": 0.0, "ik_fingers_right": 0.0}
+  },
+  "notes": "Mixamo -> Rain v4 CloudRig FK controls. Rotations transfer rest-relative in world space (both rests are T-poses); the root also takes the hips translation scaled by leg length. The IK/FK properties put every limb in FK, so the baked FK controls drive the body."
+}

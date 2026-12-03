@@ -1,0 +1,256 @@
+# Face map for Ellie v1 (Blender Studio, Sprite Fright, CC-BY-4.0) = अनन्या: face.type pose_actions (spec §7.4 step 4).
+# Each channel is a pose of the rig's face controls: loc in metres (bone space), rot in degrees (Euler).
+# Derived from snow_v4 through Ellie's driver ranges, then tuned on the contact sheet (v2: jaw ×1.6, lips part on open
+# vowels, brows up to the limit): Jaw rot X + opens;
+# ACT-Eyelid_Upper loc Y -0.04 closes; MSTR-Eyebrow loc Y ±0.015, X in = L +, R -; ACT-MouthCorner loc Y - wide (0.08) /
+# + narrow (0.03), X up = L +, R - (0.03); ACT-Lip_*_Roll rot X ±60°; MSTR-Lip_Upper loc Y - raises, MSTR-Lip_Lower
+# loc Y - lowers, loc Z + is forward on both; CTR-CheekRaise loc Y + raises.
+face_type: pose_actions
+armature: RIG-Ellie
+retarget_map: maps/mixamo__cloudrig_ellie.json
+render_settings: {use_raytracing: true, use_fast_gi: true, trace_max_roughness: 0.05}
+contact_sheet:
+  center: [0, 0, 1.12]
+  ortho_scale: 0.3
+channels:
+  VIS_sil: {}
+  VIS_PP:
+    ACT-Lip_Upper_Roll:
+      rot: [20.0, 0, 0]
+    ACT-Lip_Lower_Roll:
+      rot: [20.0, 0, 0]
+    ACT-MouthCorner.L:
+      loc: [0, 0.005, 0]
+    ACT-MouthCorner.R:
+      loc: [0, 0.005, 0]
+  VIS_FF:
+    Jaw:
+      rot: [3.2, 0, 0]
+    ACT-Lip_Lower_Roll:
+      rot: [27.5, 0, 0]
+    MSTR-Lip_Upper:
+      loc: [0, -0.003, 0]
+  VIS_TH:
+    Jaw:
+      rot: [6.4, 0, 0]
+    FK-Tongue3:
+      loc: [0, 0.01, 0]
+  VIS_DD:
+    Jaw:
+      rot: [8.0, 0, 0]
+    MSTR-Lip_Upper:
+      loc: [0, -0.002, 0]
+    ACT-MouthCorner.L:
+      loc: [0, -0.0072, 0]
+    ACT-MouthCorner.R:
+      loc: [0, -0.0072, 0]
+    MSTR-Lip_Lower:
+      loc: [0, -0.001, 0]
+  VIS_kk:
+    Jaw:
+      rot: [8.0, 0, 0]
+    ACT-MouthCorner.L:
+      loc: [0, -0.012, 0]
+    ACT-MouthCorner.R:
+      loc: [0, -0.012, 0]
+    MSTR-Lip_Upper:
+      loc: [0, -0.002, 0]
+    MSTR-Lip_Lower:
+      loc: [0, -0.001, 0]
+  VIS_CH:
+    Jaw:
+      rot: [4.8, 0, 0]
+    ACT-MouthCorner.L:
+      loc: [0, 0.02, 0]
+    ACT-MouthCorner.R:
+      loc: [0, 0.02, 0]
+    MSTR-Lip_Upper:
+      loc: [0, -0.002, 0.008]
+    MSTR-Lip_Lower:
+      loc: [0, 0, 0.008]
+  VIS_SS:
+    Jaw:
+      rot: [2.4, 0, 0]
+    ACT-MouthCorner.L:
+      loc: [0, -0.012, 0]
+    ACT-MouthCorner.R:
+      loc: [0, -0.012, 0]
+  VIS_nn:
+    Jaw:
+      rot: [5.6, 0, 0]
+    ACT-MouthCorner.L:
+      loc: [0, -0.0096, 0]
+    ACT-MouthCorner.R:
+      loc: [0, -0.0096, 0]
+  VIS_RR:
+    Jaw:
+      rot: [6.4, 0, 0]
+    ACT-MouthCorner.L:
+      loc: [0, 0.012, 0]
+    ACT-MouthCorner.R:
+      loc: [0, 0.012, 0]
+    MSTR-Lip_Upper:
+      loc: [0, 0, 0.003]
+    MSTR-Lip_Lower:
+      loc: [0, 0, 0.003]
+  VIS_aa:
+    Jaw:
+      rot: [22.4, 0, 0]
+    MSTR-Lip_Upper:
+      loc: [0, -0.004, 0]
+    ACT-Lip_Upper_Roll:
+      rot: [-6.0, 0, 0]
+    ACT-MouthCorner.L:
+      loc: [0, -0.0048, 0]
+    ACT-MouthCorner.R:
+      loc: [0, -0.0048, 0]
+    MSTR-Lip_Lower:
+      loc: [0, -0.004, 0]
+  VIS_E:
+    Jaw:
+      rot: [12.8, 0, 0]
+    MSTR-Lip_Upper:
+      loc: [0, -0.003, 0]
+    ACT-Lip_Upper_Roll:
+      rot: [-4.0, 0, 0]
+    ACT-MouthCorner.L:
+      loc: [0.002, -0.0144, 0]
+    ACT-MouthCorner.R:
+      loc: [-0.002, -0.0144, 0]
+    MSTR-Lip_Lower:
+      loc: [0, -0.002, 0]
+  VIS_I:
+    Jaw:
+      rot: [8.0, 0, 0]
+    MSTR-Lip_Upper:
+      loc: [0, -0.002, 0]
+    ACT-MouthCorner.L:
+      loc: [0.003, -0.0216, 0]
+    ACT-MouthCorner.R:
+      loc: [-0.003, -0.0216, 0]
+    MSTR-Lip_Lower:
+      loc: [0, -0.001, 0]
+  VIS_O:
+    Jaw:
+      rot: [17.6, 0, 0]
+    ACT-MouthCorner.L:
+      loc: [0, 0.022, 0]
+    ACT-MouthCorner.R:
+      loc: [0, 0.022, 0]
+    MSTR-Lip_Upper:
+      loc: [0, -0.002, 0.01]
+    MSTR-Lip_Lower:
+      loc: [0, -0.003, 0.01]
+  VIS_U:
+    Jaw:
+      rot: [6.4, 0, 0]
+    ACT-MouthCorner.L:
+      loc: [0, 0.027, 0]
+    ACT-MouthCorner.R:
+      loc: [0, 0.027, 0]
+    MSTR-Lip_Upper:
+      loc: [0, 0, 0.014]
+    MSTR-Lip_Lower:
+      loc: [0, 0, 0.014]
+  JAW_open:
+    Jaw:
+      rot: [26, 0, 0]
+  BLINK_L:
+    ACT-Eyelid_Upper.L:
+      loc: [0, -0.04, 0]
+  BLINK_R:
+    ACT-Eyelid_Upper.R:
+      loc: [0, -0.04, 0]
+  BROW_up:
+    MSTR-Eyebrow.L:
+      loc: [0.0, 0.015, 0]
+    MSTR-Eyebrow.R:
+      loc: [-0.0, 0.015, 0]
+  BROW_down:
+    MSTR-Eyebrow.L:
+      loc: [0.0048, -0.0143, 0]
+    MSTR-Eyebrow.R:
+      loc: [-0.0048, -0.0143, 0]
+  EMO_neutral: {}
+  EMO_happy:
+    ACT-MouthCorner.L:
+      loc: [0.022, -0.024, 0]
+    ACT-MouthCorner.R:
+      loc: [-0.022, -0.024, 0]
+    CTR-CheekRaise.L:
+      loc: [0, 0.009, 0]
+    CTR-CheekRaise.R:
+      loc: [0, 0.009, 0]
+    ACT-Eyelid_Lower.L:
+      loc: [0, 0.005, 0]
+    ACT-Eyelid_Lower.R:
+      loc: [0, 0.005, 0]
+    MSTR-Eyebrow.L:
+      loc: [0.0, 0.0033, 0]
+    MSTR-Eyebrow.R:
+      loc: [-0.0, 0.0033, 0]
+  EMO_sad:
+    ACT-MouthCorner.L:
+      loc: [-0.02, 0.0, 0]
+    ACT-MouthCorner.R:
+      loc: [0.02, 0.0, 0]
+    MSTR-Eyebrow.L:
+      loc: [0.0048, 0.0039, 0]
+    MSTR-Eyebrow.R:
+      loc: [-0.0048, 0.0039, 0]
+    ACT-Eyelid_Upper.L:
+      loc: [0, -0.0107, 0]
+    ACT-Eyelid_Upper.R:
+      loc: [0, -0.0107, 0]
+  EMO_angry:
+    MSTR-Eyebrow.L:
+      loc: [0.0072, -0.0156, 0]
+    MSTR-Eyebrow.R:
+      loc: [-0.0072, -0.0156, 0]
+    CTR-CheekRaise.L:
+      loc: [0, 0.006, 0]
+    CTR-CheekRaise.R:
+      loc: [0, 0.006, 0]
+    ACT-MouthCorner.L:
+      loc: [-0.012, 0.0, 0]
+    ACT-MouthCorner.R:
+      loc: [0.012, 0.0, 0]
+    ACT-Eyelid_Upper.L:
+      loc: [0, -0.008, 0]
+    ACT-Eyelid_Upper.R:
+      loc: [0, -0.008, 0]
+  EMO_surprised:
+    MSTR-Eyebrow.L:
+      loc: [0.0, 0.015, 0]
+    MSTR-Eyebrow.R:
+      loc: [-0.0, 0.015, 0]
+    ACT-Eyelid_Upper.L:
+      loc: [0, 0.008, 0]
+    ACT-Eyelid_Upper.R:
+      loc: [0, 0.008, 0]
+    Jaw:
+      rot: [7, 0, 0]
+  EMO_scared:
+    MSTR-Eyebrow.L:
+      loc: [0.0048, 0.0104, 0]
+    MSTR-Eyebrow.R:
+      loc: [-0.0048, 0.0104, 0]
+    ACT-Eyelid_Upper.L:
+      loc: [0, 0.008, 0]
+    ACT-Eyelid_Upper.R:
+      loc: [0, 0.008, 0]
+    ACT-MouthCorner.L:
+      loc: [-0.01, -0.0144, 0]
+    ACT-MouthCorner.R:
+      loc: [0.01, -0.0144, 0]
+    Jaw:
+      rot: [3, 0, 0]
+extras:
+  head_bone: FK-Head
+  head_deform_bone: DEF-Head
+  eye_target_bone: MSTR-TGT-Eyes
+  eye_bones: [DEF-Eye.L, DEF-Eye.R]
+  hand_bones: {L: DEF-Wrist.L, R: DEF-Wrist.R}
+  gaze_limits_deg: {yaw: 35, pitch: 25}
+  head_limits_deg: {yaw: 45, pitch: 25}
+  head_aim_influence: 0.6

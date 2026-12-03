@@ -109,6 +109,16 @@ def test_uppercase_zip_in_folder_and_one_nesting_level(tmp_path):
     assert loc["model"].name == "model.glb"
 
 
+def test_glb_beats_a_larger_source_fbx(tmp_path):
+    """Sketchfab layout: the GLB (textures embedded) next to source/*.fbx (textures separate) grades the GLB."""
+    folder = tmp_path / "rohan"
+    (folder / "source").mkdir(parents=True)
+    (folder / "source" / "MAN IN DHOTI.fbx").write_bytes(b"f" * 500)
+    (folder / "man.glb").write_bytes(b"g" * 50)
+    loc = locate(folder, tmp_path / "w", CFG)
+    assert loc["model"].name == "man.glb"
+
+
 def test_dae_only_is_explained(tmp_path):
     folder = tmp_path / "old"
     folder.mkdir()

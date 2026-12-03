@@ -53,4 +53,30 @@ denied_tags:
   - fanart
 
 # Certified assets are recorded here at certification (url, licence, attribution, sha256, modified).
-assets: {}
+assets:
+  aarav_snow_v1:
+    attribution: '"Snow" by Blender Studio (https://studio.blender.org/characters/snow/v4/),
+      licensed under CC-BY-4.0'
+    licence: CC-BY-4.0
+    modified: true
+    sha256: 80fd0a81bca90f0efdcdcb98422df0e198ae57f4a1c239e13fb795922779b1fc
+    url: https://studio.blender.org/characters/snow/v4/
+  ananya_dl_v1:
+    attribution: '"Ellie" by Blender Studio (https://studio.blender.org/characters/ellie/v1/),
+      licensed under CC-BY-4.0'
+    licence: CC-BY-4.0
+    modified: true
+    sha256: 3dd235218725a9e68890073bbeacb4820f9b34db65d44f80c31bb88696a3c54c
+    url: https://studio.blender.org/characters/ellie/v1/
+  garden_v1:
+    licence: CC0 1.0 (Quaternius Stylized Nature MegaKit)
+    modified: true
+    sha256: b14d314a26441c16443e9ad53d6f0835a9d296de634c1a066152c6163ca10aa2
+    source: quaternius_nature
+  meera_rain_v1:
+    attribution: '"Rain v4" by Blender Studio (https://studio.blender.org/characters/rain/v4/),
+      licensed under CC-BY-4.0'
+    licence: CC-BY-4.0
+    modified: true
+    sha256: b146bdfe74ead7d80468325a4fb410eb785b6a7c880ad39a69eafb52bf32784d
+    url: https://studio.blender.org/characters/rain/v4/

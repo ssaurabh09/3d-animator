@@ -1,0 +1,92 @@
+{
+  "schema": "retarget_map.1",
+  "source": "mixamo",
+  "target_rig": "cloudrig_ellie",
+  "target_armature": "RIG-Ellie",
+  "source_prefix": "mixamorig:",
+  "root": {
+    "source": "Hips",
+    "target": "MSTR-Spine_Torso"
+  },
+  "bones": {
+    "Spine": "FK-Spine",
+    "Spine1": "FK-Belly",
+    "Spine2": "FK-Chest",
+    "Neck": "FK-Neck",
+    "Head": "FK-Head",
+    "LeftShoulder": "FK-Shoulder.L",
+    "LeftArm": "FK-UpperArm.L",
+    "LeftForeArm": "FK-Forearm.L",
+    "LeftHand": "FK-Wrist.L",
+    "RightShoulder": "FK-Shoulder.R",
+    "RightArm": "FK-UpperArm.R",
+    "RightForeArm": "FK-Forearm.R",
+    "RightHand": "FK-Wrist.R",
+    "LeftUpLeg": "FK-Thigh.L",
+    "LeftLeg": "FK-Knee.L",
+    "LeftFoot": "FK-W-Foot.L",
+    "LeftToeBase": "FK-Toes.L",
+    "RightUpLeg": "FK-Thigh.R",
+    "RightLeg": "FK-Knee.R",
+    "RightFoot": "FK-W-Foot.R",
+    "RightToeBase": "FK-Toes.R",
+    "LeftHandThumb1": "FK-Finger_Thumb1.L",
+    "LeftHandThumb2": "FK-Finger_Thumb2.L",
+    "LeftHandThumb3": "FK-Finger_Thumb3.L",
+    "LeftHandIndex1": "FK-Finger_Index1.L",
+    "LeftHandIndex2": "FK-Finger_Index2.L",
+    "LeftHandIndex3": "FK-Finger_Index3.L",
+    "LeftHandMiddle1": "FK-Finger_Middle1.L",
+    "LeftHandMiddle2": "FK-Finger_Middle2.L",
+    "LeftHandMiddle3": "FK-Finger_Middle3.L",
+    "LeftHandRing1": "FK-Finger_Ring1.L",
+    "LeftHandRing2": "FK-Finger_Ring2.L",
+    "LeftHandRing3": "FK-Finger_Ring3.L",
+    "LeftHandPinky1": "FK-Finger_Pinky1.L",
+    "LeftHandPinky2": "FK-Finger_Pinky2.L",
+    "LeftHandPinky3": "FK-Finger_Pinky3.L",
+    "RightHandThumb1": "FK-Finger_Thumb1.R",
+    "RightHandThumb2": "FK-Finger_Thumb2.R",
+    "RightHandThumb3": "FK-Finger_Thumb3.R",
+    "RightHandIndex1": "FK-Finger_Index1.R",
+    "RightHandIndex2": "FK-Finger_Index2.R",
+    "RightHandIndex3": "FK-Finger_Index3.R",
+    "RightHandMiddle1": "FK-Finger_Middle1.R",
+    "RightHandMiddle2": "FK-Finger_Middle2.R",
+    "RightHandMiddle3": "FK-Finger_Middle3.R",
+    "RightHandRing1": "FK-Finger_Ring1.R",
+    "RightHandRing2": "FK-Finger_Ring2.R",
+    "RightHandRing3": "FK-Finger_Ring3.R",
+    "RightHandPinky1": "FK-Finger_Pinky1.R",
+    "RightHandPinky2": "FK-Finger_Pinky2.R",
+    "RightHandPinky3": "FK-Finger_Pinky3.R"
+  },
+  "properties": {
+    "PRP-Spine": {
+      "ik_spine": 0.0
+    },
+    "PRP-UpperArm.L": {
+      "ik_left_arm": 0.0,
+      "ik_left_finger_thumb1": 0.0,
+      "ik_left_finger_index1": 0.0,
+      "ik_left_finger_middle1": 0.0,
+      "ik_left_finger_ring1": 0.0,
+      "ik_left_finger_pinky1": 0.0
+    },
+    "PRP-Thigh.L": {
+      "ik_left_leg": 0.0
+    },
+    "PRP-UpperArm.R": {
+      "ik_right_arm": 0.0,
+      "ik_right_finger_thumb1": 0.0,
+      "ik_right_finger_index1": 0.0,
+      "ik_right_finger_middle1": 0.0,
+      "ik_right_finger_ring1": 0.0,
+      "ik_right_finger_pinky1": 0.0
+    },
+    "PRP-Thigh.R": {
+      "ik_right_leg": 0.0
+    }
+  },
+  "notes": "mixamo -> Ellie v1 CloudRig FK controls (Sprite Fright generation). Rest is a T-pose. Root = MSTR-Spine_Torso; spine FK-Spine/FK-Belly/FK-Chest; the PRP-* properties put spine, limbs and fingers in FK."
+}

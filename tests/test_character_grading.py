@@ -227,14 +227,20 @@ def test_lying_model_warns_orientation_not_scale(facts_factory):
 
 
 def test_untrusted_content_is_reported(facts_factory):
-    f = facts_factory(scripts={"texts": 2, "auto_run_texts": ["rig_ui.py"], "python_drivers": 3,
-                               "autoexec_fail": True, "linked_libraries": ["//lib.blend"],
+    f = facts_factory(scripts={"texts": 2, "auto_run_texts": ["rig_ui.py"], "python_drivers": 9,
+                               "python_drivers_complex": 3, "autoexec_fail": True, "linked_libraries": ["//lib.blend"],
                                "outside_paths": ["/Users/x/tex.png"]})
     r = grade(f, CC0, CFG)
     ids = {c["id"]: c for c in r["checks"]}
-    assert ids["embedded_scripts"]["status"] == "warn" and "3 python driver" in ids["embedded_scripts"]["detail"]
+    assert ids["embedded_scripts"]["status"] == "warn" and "3 python-only driver" in ids["embedded_scripts"]["detail"]
     assert ids["outside_paths"]["status"] == "warn" and ids["linked_libraries"]["status"] == "warn"
     assert r["final_tier"] == "A"  # a warning at check time; certification fails on outside paths
+
+
+def test_simple_expression_drivers_are_not_flagged(facts_factory):
+    """Rain v4: 774 simple-expression drivers run under -Y, so they are not an untrusted-script warning."""
+    f = facts_factory(scripts={"texts": 1, "auto_run_texts": [], "python_drivers": 774, "python_drivers_complex": 0})
+    assert "embedded_scripts" not in {c["id"] for c in grade(f, CC0, CFG)["checks"]}
 
 
 # --------------------------------------------------------------------------- exit codes (C§4.2)

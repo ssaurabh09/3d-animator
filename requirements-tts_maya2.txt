@@ -1,0 +1,4 @@
+# TTS worker venv (spec §2.3 rule 4): venvs/tts_maya2, Python 3.12, Mac (MLX). Maya 2 Native through mlx-audio.
+#   uv venv --python 3.12 venvs/tts_maya2 && uv pip install --python venvs/tts_maya2/bin/python -r requirements-tts_maya2.lock
+# Licences: mlx-audio MIT; maya-research/maya2-native Apache-2.0; Kyutai Mimi codec CC-BY-4.0 (credit); ECAPA Apache-2.0.
+mlx-audio[tts]==0.6.9

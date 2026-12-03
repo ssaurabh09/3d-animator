@@ -10,6 +10,10 @@ __pycache__/
 # Runtime artifacts
 workspace/
 
+# Machine-local toolchain (Ubuntu ffmpeg build, per-engine venvs)
+tools/ffmpeg-n9.1/
+venvs/
+
 # Heavy binaries (characters, sets, clips, audio). Fonts and READMEs stay tracked.
 assets/*
 !assets/fonts/

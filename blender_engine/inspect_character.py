@@ -774,15 +774,27 @@ def neutralise_render(scene):
 
 def render_previews(out_dir, meshes, view, mouth_key, width, height):
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_WORKBENCH"
+    # EEVEE, not Workbench: Workbench shows only the active image node, so shader colours rendered grey.
+    scene.render.engine = "BLENDER_EEVEE"
     neutralise_render(scene)
+    _set(scene.eevee, taa_render_samples=16)
     scene.render.resolution_x, scene.render.resolution_y = width, height
     scene.world = bpy.data.worlds.new("preview_world")
-    scene.world.color = (0.32, 0.33, 0.36)
+    bg = next(n for n in scene.world.node_tree.nodes if n.bl_idname == "ShaderNodeBackground")
+    bg.inputs["Color"].default_value = (0.32, 0.33, 0.36, 1.0)
+    bg.inputs["Strength"].default_value = 1.0
     scene.render.image_settings.media_type = "IMAGE"
     scene.render.image_settings.file_format = "PNG"
 
     X, U, F = view["axes"]
+    for o in scene.objects:
+        if o.type == "LIGHT":
+            _set(o, hide_render=True)
+    sun_data = bpy.data.lights.new("preview_sun", "SUN")
+    sun_data.energy = 3.0
+    sun = bpy.data.objects.new("preview_sun", sun_data)
+    scene.collection.objects.link(sun)
+    sun.rotation_euler = (-(F + U * 0.6 + X * 0.4)).to_track_quat("-Z", "Y").to_euler()
     (r0, r1), (u0, u1), (f0, f1) = view["extent"]
     size = max(r1 - r0, u1 - u0, f1 - f0)
     dist = size * 3 + 2

@@ -1,0 +1,143 @@
+# Face map for Rain v4 (Blender Studio, CC-BY-4.0): face.type pose_actions (spec §7.4 step 4, §7.5).
+# Each channel is a pose of the rig's face controls: loc in metres (bone space), rot in degrees (Euler).
+# Tuned by eye on EEVEE contact sheets, 2026-12-02; v2 2026-12-03: more jaw on vowels, lips cover the teeth. Controls and ranges come from the rig's Action constraints:
+# ACT-Eyelid_Upper loc Y -0.04 closes the lid; ACT-Lip_Roll rot X + rolls the lip in; ACT-Lips_Corner
+# loc Y = up/down, Z = wide/narrow, X = in/out; MSTR-Eyebrow loc Y = up/down; MSTR-Jaw rot X opens the jaw.
+face_type: pose_actions
+armature: RIG-rain
+retarget_map: maps/mixamo__cloudrig_rain.json   # spec §7.6 body clips (Mixamo -> CloudRig FK)
+render_settings: {use_raytracing: true, use_fast_gi: true, trace_max_roughness: 0.05}   # from rain_shading.py
+contact_sheet: {center: [0, 0, 1.445], ortho_scale: 0.22}
+channels:
+  VIS_sil: {}
+  VIS_PP:
+    ACT-Lip_Roll_Upper: {rot: [35, 0, 0]}
+    ACT-Lip_Roll_Lower: {rot: [35, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [0, 0, -0.005]}
+    ACT-Lips_Corner.R: {loc: [0, 0, -0.005]}
+  VIS_FF:
+    MSTR-Jaw: {rot: [2, 0, 0]}
+    ACT-Lip_Roll_Lower: {rot: [45, 0, 0]}
+    MSTR-UpperLip: {loc: [0, 0.003, 0]}
+  VIS_TH:
+    MSTR-Jaw: {rot: [4, 0, 0]}
+    BB-Tongue3: {loc: [0, 0.01, 0]}
+  VIS_DD:
+    MSTR-Jaw: {rot: [5, 0, 0]}
+    MSTR-UpperLip: {loc: [0, -0.001, 0]}
+    ACT-Lips_Corner.L: {loc: [0, 0, 0.003]}
+    ACT-Lips_Corner.R: {loc: [0, 0, 0.003]}
+  VIS_kk:
+    MSTR-Jaw: {rot: [5, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [0, 0, 0.005]}
+    ACT-Lips_Corner.R: {loc: [0, 0, 0.005]}
+  VIS_CH:
+    MSTR-Jaw: {rot: [3, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [-0.01, 0, -0.012]}
+    ACT-Lips_Corner.R: {loc: [0.01, 0, -0.012]}
+    MSTR-UpperLip: {loc: [0, 0.002, 0]}
+    SK-Lip_Puff_Upper: {loc: [0, 0.006, 0]}
+    SK-Lip_Puff_Lower: {loc: [0, 0.006, 0]}
+  VIS_SS:
+    MSTR-Jaw: {rot: [1.5, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [0, 0, 0.005]}
+    ACT-Lips_Corner.R: {loc: [0, 0, 0.005]}
+  VIS_nn:
+    MSTR-Jaw: {rot: [3.5, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [0, 0, 0.004]}
+    ACT-Lips_Corner.R: {loc: [0, 0, 0.004]}
+  VIS_RR:
+    MSTR-Jaw: {rot: [4, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [-0.005, 0, -0.008]}
+    ACT-Lips_Corner.R: {loc: [0.005, 0, -0.008]}
+  VIS_aa:
+    MSTR-Jaw: {rot: [14, 0, 0]}
+    MSTR-UpperLip: {loc: [0, -0.002, 0]}
+    ACT-Lip_Roll_Upper: {rot: [-12, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [0, 0, 0.002]}
+    ACT-Lips_Corner.R: {loc: [0, 0, 0.002]}
+  VIS_E:
+    MSTR-Jaw: {rot: [8, 0, 0]}
+    MSTR-UpperLip: {loc: [0, -0.0015, 0]}
+    ACT-Lip_Roll_Upper: {rot: [-8, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [0, 0.002, 0.006]}
+    ACT-Lips_Corner.R: {loc: [0, 0.002, 0.006]}
+  VIS_I:
+    MSTR-Jaw: {rot: [5, 0, 0]}
+    MSTR-UpperLip: {loc: [0, -0.001, 0]}
+    ACT-Lips_Corner.L: {loc: [0, 0.003, 0.009]}
+    ACT-Lips_Corner.R: {loc: [0, 0.003, 0.009]}
+  VIS_O:
+    MSTR-Jaw: {rot: [11, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [-0.014, 0, -0.018]}
+    ACT-Lips_Corner.R: {loc: [0.014, 0, -0.018]}
+    SK-Lip_Puff_Upper: {loc: [0, 0.007, 0]}
+    SK-Lip_Puff_Lower: {loc: [0, 0.007, 0]}
+  VIS_U:
+    MSTR-Jaw: {rot: [4, 0, 0]}
+    ACT-Lips_Corner.L: {loc: [-0.016, 0, -0.02]}
+    ACT-Lips_Corner.R: {loc: [0.016, 0, -0.02]}
+    SK-Lip_Puff_Upper: {loc: [0, 0.01, 0]}
+    SK-Lip_Puff_Lower: {loc: [0, 0.01, 0]}
+  JAW_open:
+    MSTR-Jaw: {rot: [18, 0, 0]}
+  BLINK_L:
+    ACT-Eyelid_Upper.L: {loc: [0, -0.04, 0]}
+  BLINK_R:
+    ACT-Eyelid_Upper.R: {loc: [0, -0.04, 0]}
+  BROW_up:
+    MSTR-Eyebrow.L: {loc: [0, 0.03, 0]}
+    MSTR-Eyebrow.R: {loc: [0, 0.03, 0]}
+  BROW_down:
+    MSTR-Eyebrow.L: {loc: [-0.01, -0.025, 0]}
+    MSTR-Eyebrow.R: {loc: [0.01, -0.025, 0]}
+  EMO_neutral: {}
+  EMO_happy:
+    ACT-Lips_Corner.L: {loc: [0, 0.025, 0.02]}
+    ACT-Lips_Corner.R: {loc: [0, 0.025, 0.02]}
+    ACT-Cheek_Outer.L: {loc: [0, 0.025, 0]}
+    ACT-Cheek_Outer.R: {loc: [0, 0.025, 0]}
+    ACT-Eyelid_Lower.L: {loc: [0, 0.008, 0]}
+    ACT-Eyelid_Lower.R: {loc: [0, 0.008, 0]}
+    MSTR-Eyebrow.L: {loc: [0, 0.008, 0]}
+    MSTR-Eyebrow.R: {loc: [0, 0.008, 0]}
+  EMO_sad:
+    ACT-Lips_Corner.L: {loc: [0, -0.018, 0]}
+    ACT-Lips_Corner.R: {loc: [0, -0.018, 0]}
+    MSTR-Eyebrow.L: {loc: [-0.008, 0.01, 0], rot: [0, 0, -12]}
+    MSTR-Eyebrow.R: {loc: [0.008, 0.01, 0], rot: [0, 0, 12]}
+    ACT-Eyelid_Upper.L: {loc: [0, -0.01, 0]}
+    ACT-Eyelid_Upper.R: {loc: [0, -0.01, 0]}
+  EMO_angry:
+    MSTR-Eyebrow.L: {loc: [-0.015, -0.03, 0]}
+    MSTR-Eyebrow.R: {loc: [0.015, -0.03, 0]}
+    ACT-Sneer.L: {loc: [0, 0.015, 0]}
+    ACT-Sneer.R: {loc: [0, 0.015, 0]}
+    ACT-Lips_Corner.L: {loc: [0, -0.01, 0]}
+    ACT-Lips_Corner.R: {loc: [0, -0.01, 0]}
+    ACT-Eyelid_Upper.L: {loc: [0, -0.008, 0]}
+    ACT-Eyelid_Upper.R: {loc: [0, -0.008, 0]}
+  EMO_surprised:
+    MSTR-Eyebrow.L: {loc: [0, 0.04, 0]}
+    MSTR-Eyebrow.R: {loc: [0, 0.04, 0]}
+    ACT-Eyelid_Upper.L: {loc: [0, 0.006, 0]}
+    ACT-Eyelid_Upper.R: {loc: [0, 0.006, 0]}
+    MSTR-Jaw: {rot: [7, 0, 0]}
+  EMO_scared:
+    MSTR-Eyebrow.L: {loc: [-0.01, 0.03, 0]}
+    MSTR-Eyebrow.R: {loc: [0.01, 0.03, 0]}
+    ACT-Eyelid_Upper.L: {loc: [0, 0.006, 0]}
+    ACT-Eyelid_Upper.R: {loc: [0, 0.006, 0]}
+    ACT-Lips_Corner.L: {loc: [0, -0.01, 0.012]}
+    ACT-Lips_Corner.R: {loc: [0, -0.01, 0.012]}
+    MSTR-Jaw: {rot: [3, 0, 0]}
+# Spec §7.4 step 5 extras. Rain's eyes already aim at TGT-Eyes; it follows the clamped gaze point.
+extras:
+  head_bone: FK-Head                  # aimed at head_target (Damped Track + Limit Rotation)
+  head_deform_bone: DEF-Head          # parent of the gaze pivot and the head_top socket
+  eye_target_bone: TGT-Eyes           # omit on rigs without one: eye_bones then track the gaze point directly
+  eye_bones: [BB-Eye.L, BB-Eye.R]     # head->tail points where the eye looks; used for heights and the gaze test
+  hand_bones: {L: GRAB-Hand_Child.L, R: GRAB-Hand_Child.R}
+  gaze_limits_deg: {yaw: 35, pitch: 25}
+  head_limits_deg: {yaw: 45, pitch: 25}
+  head_aim_influence: 0.6

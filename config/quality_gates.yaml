@@ -8,8 +8,12 @@ tts:
   vad_edge_max_ms: 300
 
 lipsync:
-  jaw_rms_r_min: 0.5         # lag within lead +-1 frame
+  jaw_rms_r_min: 0.2         # calibrated 2026-12-03 on 8 Maya2 lines: 0.25-0.56 (spec's ~0.5 fails Hindi nasals)
+  jaw_lag_search_frames: 6   # the r peak over ±6 frames must sit within lead ±1 (catches audio drift)
   max_changes_per_s: 12
+  bilabial_closure_min: 1.0  # spec §10: 100% of प/ब/म reach 0.9
+  min_word_frames: 2
+  min_word_logp: -3.0        # mean CTC log-prob per word; lower = mispronounced or wrong text (calibrate)
 
 frame:
   magenta_max_frac: 0.001

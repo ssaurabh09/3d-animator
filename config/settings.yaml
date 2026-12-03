@@ -23,6 +23,7 @@ binaries:
 blender:
   required_version: [5, 2]        # major, minor - passed to every blender_engine script as STUDIO_BLENDER_VERSION
   timeout_s: 3600
+  gpu_backend: ""                  # '' = Blender's default; opengl | vulkan (Linux), metal (Mac). Env: BLENDER_GPU_BACKEND
 
 # Output formats (C§5). Episodes pick one via format_profile_id (schema v2); smoke_*/golden_* are test-only.
 # safe_zone: fractions of the frame kept free of faces and text. Subtitle MarginL/R come from safe_zone x width.
@@ -84,6 +85,39 @@ render_presets:
     samples: 64
     raytracing: true
     fast_gi: true
+  mac:                             # spec §4.9: 540p-class at 16 samples on the Mac (50% of the format size)
+    engine: BLENDER_EEVEE
+    samples: 16
+    raytracing: true
+    fast_gi: true
+    resolution_percentage: 50
+
+episode:                          # run-plan (P1/P2 hand-written plans; spec §4.3-4.10)
+  lead_in_s: 0.5                    # silence before the first line
+  tail_s: 1.0                       # after the last line
+  jaw_gain: 0.35                    # JAW_open lip-sync curve x this (face maps open the jaw fully at 1.0)
+  body_blend_frames: 8              # cross-fade between body clips
+  gesture_lead_frames: 3            # a gesture lands this many frames before its line (spec §4.7: 2-4)
+  episode_lufs: -14
+  true_peak_db: -1.5
+  lra: 11
+
+motion:                           # generated body motion (decision #44): one continuous take per character per scene
+  engine: sprongmotion              # kimodo later, on the LOQ
+  sprong_bin: venvs/sprongmotion/bin/sprongmotion_gen          # built from workers/sprongmotion_gen.c
+  sprong_model: venvs/sprongmotion/SprongMotion-14M-v1.0-Q8_0.gguf
+  sprong_model_sha256: 68fbd311a0d7d75f60508b35254171583c85880e7e124140457b57ac84c5de9d
+  max_block_s: 8.0                  # longer segments are split (model maximum 10 s)
+  min_block_s: 0.6
+  gesture_s: 2.2                    # length given to a gesture prompt
+  timeout_s: 300
+
+cameras:                          # monologue framing per preset set; distances scale with the speaker's eye height
+  land_v1:
+    mcu: {lens_mm: 40, distance_per_m: 1.55, height_ratio: 0.97, target_ratio: 0.82, side_m: 0.25}
+    wide: {lens_mm: 32, distance_per_m: 2.4, height_ratio: 0.62, target_ratio: 0.55, side_m: 0.3}
+  vert_v1:
+    mcu: {lens_mm: 35, distance_per_m: 1.0, height_ratio: 0.98, target_ratio: 0.86, side_m: 0.1}
 
 subtitles:
   font_file: NotoSansDevanagari-Regular.ttf
@@ -126,3 +160,36 @@ character_check:                  # C§4.4 starting values; calibrate on the fir
   max_ratio: 200
   preview_width: 768
   preview_height: 1024
+
+tts:                              # spec §4.5; one venv + worker per engine (C§1 stage 6)
+  engines:
+    maya2:
+      venv: venvs/tts_maya2
+      worker: workers/tts_maya2.py
+      revision: 87a83efdd6551e038246b6b37836a6264713eec3   # maya-research/maya2-native, pinned 2026-12-03
+      timeout_s: 1800
+
+align:                            # spec §4.6: known-text forced alignment (CPU, C§1 stage 8)
+  venv: venvs/align
+  worker: workers/align.py
+  revision: 789d06795e1cc6675ab069d46067bd4b10501fca   # Harveenchadha/vakyansh-wav2vec2-hindi-him-4200 refs/pr/4 (safetensors)
+  timeout_s: 900
+  fps: 24
+  lead_frames: 1
+  ctc_offset_s: 0.04               # wav2vec2 character spikes trail the sound by ~1 video frame (measured)
+
+animation:                        # retarget-clips (spec §7.6)
+  timeout_s: 3600                   # one Blender run for the whole library
+  max_clip_mb: 200                  # larger FBX downloads are rejected
+  max_error_deg: 1.0                # baked control rotations must match the source-derived ones this closely
+
+certify:                          # certify-character (spec §7.4)
+  timeout_s: 1800                   # per Blender run
+  sheet_tile_px: 320                # contact-sheet tile size
+  min_channel_move_mm: 0.5          # a non-empty face channel must move some vertex at least this far
+  face_strip_frames: 100000         # FACE-* strip length; influence keys only work inside it (69 min @ 24 fps)
+  gaze_max_error_deg: 5.0           # §7.5: the eyes must point at a target inside the gaze limits within this
+  limit_tolerance_deg: 1.0          # head/eye yaw may exceed its limit by at most this for a far-off target
+  max_eye_splay_deg: 8.0            # stylised outward eye splay at rest allowed (Ellie 5°); gaze error is measured from it
+  max_texture_px: 2048              # §7.4 step 2: larger FILE textures are downscaled and repacked
+  feet_tolerance_m: 0.02            # the lowest deformed vertex must sit this close to z = 0

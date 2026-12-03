@@ -27,6 +27,9 @@ ARKIT_LIPSYNC = [
 ARKIT_BROWS = ["browDownLeft", "browDownRight", "browInnerUp", "browOuterUpLeft", "browOuterUpRight"]
 
 OCULUS_15 = ["sil", "PP", "FF", "TH", "DD", "kk", "CH", "SS", "nn", "RR", "aa", "E", "I", "O", "U"]
+# Spec §7.5 character contract: every certified face provides exactly these channels.
+FACE_CHANNELS = ([f"VIS_{v}" for v in OCULUS_15] + ["JAW_open", "BLINK_L", "BLINK_R", "BROW_up", "BROW_down"]
+                 + [f"EMO_{e}" for e in ("neutral", "happy", "sad", "angry", "surprised", "scared")])
 OCULUS_ALIAS = {"ih": "I", "oh": "O", "ou": "U"}
 OCULUS_RE = re.compile(r"(?:^|[^a-z])(?:viseme|v)[_.\s-]?(sil|pp|ff|th|dd|kk|ch|ss|nn|rr|aa|ih|oh|ou|e|i|o|u)$")
 

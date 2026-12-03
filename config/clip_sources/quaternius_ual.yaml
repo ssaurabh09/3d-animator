@@ -1,0 +1,45 @@
+# Body clips taken from the Quaternius Universal Animation Library (free Standard zips, CC0; decision #34).
+# retarget-clips extracts only the listed GLB members (in-place versions, no root motion) from the zips in
+# assets/raw/quaternius/ and bakes each listed action. Weapons, fights and zombies are left out on purpose.
+source: quaternius
+licence: "CC0 1.0 (Quaternius Universal Animation Library)"
+files:
+  ual1:
+    zip: "Universal Animation Library[Standard].zip"
+    member: "Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb"
+  ual2:
+    zip: "Universal Animation Library 2[Standard].zip"
+    member: "Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb"
+clips:   # file, source action, action_id, variant, posture (stand | sit | floor)
+  - [ual1, Idle_Loop, idle, 1, stand]
+  - [ual2, Idle_FoldArms_Loop, idle, 2, stand]
+  - [ual2, Idle_Rail_Loop, idle, 3, stand]
+  - [ual2, Idle_Lantern_Loop, idle, 4, stand]
+  - [ual1, Idle_Talking_Loop, talk, 1, stand]
+  - [ual2, Idle_TalkingPhone_Loop, talk_phone, 1, stand]
+  - [ual2, "Yes", nod_yes, 1, stand]   # quoted: bare Yes is YAML for true
+  - [ual2, Idle_No_Loop, shake_no, 1, stand]
+  - [ual2, Idle_Rail_Call, call_out, 1, stand]
+  - [ual1, Walk_Loop, walk, 1, stand]
+  - [ual1, Walk_Formal_Loop, walk, 2, stand]
+  - [ual2, Walk_Carry_Loop, walk_carry, 1, stand]
+  - [ual1, Jog_Fwd_Loop, jog, 1, stand]
+  - [ual1, Sitting_Enter, stand_to_sit, 1, stand]
+  - [ual1, Sitting_Idle_Loop, sit_idle, 1, sit]
+  - [ual1, Sitting_Talking_Loop, sit_talk, 1, sit]
+  - [ual1, Sitting_Exit, sit_to_stand, 1, sit]
+  - [ual1, Driving_Loop, sit_drive, 1, sit]
+  - [ual1, Interact, interact, 1, stand]
+  - [ual1, PickUp_Table, pick_up, 1, stand]
+  - [ual2, Consume, eat_drink, 1, stand]
+  - [ual2, Chest_Open, open_box, 1, stand]
+  - [ual1, Dance_Loop, dance, 1, stand]
+  - [ual1, Crouch_Idle_Loop, crouch_idle, 1, floor]
+  - [ual1, Fixing_Kneeling, kneel_fix, 1, floor]
+  - [ual2, LayToIdle, lie_to_stand, 1, floor]
+  - [ual2, Farm_Harvest, farm_harvest, 1, stand]
+  - [ual2, Farm_PlantSeed, farm_plant, 1, floor]
+  - [ual2, Farm_Watering, farm_water, 1, stand]
+  - [ual2, TreeChopping_Loop, chop_wood, 1, stand]
+  - [ual1, Push_Loop, push, 1, stand]
+  - [ual2, OverhandThrow, throw, 1, stand]

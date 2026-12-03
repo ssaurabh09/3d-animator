@@ -1,0 +1,10 @@
+# Alignment venv (spec §4.6, §2.3 rule 4): venvs/align, Python 3.12, CPU only, identical on Mac and Ubuntu.
+#   uv venv --python 3.12 venvs/align && uv pip install --python venvs/align/bin/python -r requirements-align.lock
+# Model: Harveenchadha/vakyansh-wav2vec2-hindi-him-4200 (MIT), safetensors from refs/pr/4 (commit 789d0679), no pickle.
+# Licences: torch BSD-3, transformers Apache-2.0, safetensors Apache-2.0, numpy/scipy BSD, epitran MIT.
+torch==2.15.0
+transformers==5.25.1
+safetensors>=0.5
+numpy>=2.0,<3
+scipy>=1.14,<2
+epitran==1.35.3

@@ -104,6 +104,9 @@ def run_blender(
         "--python-exit-code",
         str(exitcodes.BLENDER_PYTHON_ERROR),
     ]
+    backend = settings.blender_gpu_backend
+    if backend:
+        argv += ["--gpu-backend", backend]
     if blend_file is not None:
         argv.append(str(blend_file))
     argv += ["-P", str(script_path), "--", *[str(a) for a in script_args]]

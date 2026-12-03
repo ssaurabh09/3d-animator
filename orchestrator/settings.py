@@ -15,6 +15,8 @@ import yaml
 from . import exitcodes
 from .exitcodes import StageError
 
+GPU_BACKENDS = ("", "opengl", "vulkan", "metal")  # Blender --gpu-backend values
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SETTINGS_FILE = REPO_ROOT / "config" / "settings.yaml"
 ENV_FILE = REPO_ROOT / ".env"
@@ -106,6 +108,15 @@ class Settings:
     def blender_required_version(self) -> tuple[int, int]:
         major, minor = self.section("blender").get("required_version", [5, 2])[:2]
         return int(major), int(minor)
+
+    @property
+    def blender_gpu_backend(self) -> str:
+        """'' (Blender's default) or a --gpu-backend value; BLENDER_GPU_BACKEND overrides settings.yaml."""
+        value = (self._getenv("BLENDER_GPU_BACKEND") or self.section("blender").get("gpu_backend") or "").strip()
+        if value not in GPU_BACKENDS:
+            raise StageError(f"BLENDER_GPU_BACKEND / blender.gpu_backend is {value!r}; use one of "
+                             f"{', '.join(b for b in GPU_BACKENDS if b)} or leave it empty", exitcodes.CONFIG)
+        return value
 
     # -- directories ---------------------------------------------------------
     @property

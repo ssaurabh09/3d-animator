@@ -1,0 +1,140 @@
+{
+  "schema": "retarget_map.1",
+  "source": "sprongmotion",
+  "target_rig": "cloudrig_rain",
+  "target_armature": "RIG-rain",
+  "source_prefix": "",
+  "root": {
+    "source": "pelvis",
+    "target": "MSTR-Pelvis"
+  },
+  "bones": {
+    "spine1": "FK-Spine",
+    "spine2": "FK-RibCage",
+    "spine3": "FK-Chest",
+    "neck": "FK-Neck",
+    "head": "FK-Head",
+    "l_collar": "MSTR-Clavicle.L",
+    "l_shoulder": "FK-Upperarm.L",
+    "l_elbow": "FK-Forearm.L",
+    "r_collar": "MSTR-Clavicle.R",
+    "r_shoulder": "FK-Upperarm.R",
+    "r_elbow": "FK-Forearm.R",
+    "l_hip": "FK-Thigh.L",
+    "l_knee": "FK-Shin.L",
+    "l_ankle": "FK-Foot.L",
+    "r_hip": "FK-Thigh.R",
+    "r_knee": "FK-Shin.R",
+    "r_ankle": "FK-Foot.R"
+  },
+  "align_rest": true,
+  "facing": {
+    "left": "l_hip",
+    "right": "r_hip"
+  },
+  "properties": {
+    "Properties_IKFK": {
+      "ik_spine": 0.0,
+      "ik_arm_left": 0.0,
+      "ik_arm_right": 0.0,
+      "ik_leg_left": 0.0,
+      "ik_leg_right": 0.0,
+      "ik_fingers_left": 0.0,
+      "ik_fingers_right": 0.0
+    }
+  },
+  "notes": "SprongMotion-14M BVH (22 joints, no fingers; arms hang down at rest) -> CloudRig FK controls. align_rest swings each source rest bone onto the target's rest direction; facing turns the source so its left hip is +X. End joints carry no reliable roll: wrists and toes are not mapped and ankles copy only their swing (twisted palms and feet in review). collision swings upper arms out of the torso, pelvis, thighs and head, and thighs away from the other leg (capsule radii measured from the weighted mesh). smooth_sigma_frames low-passes the generated clip (it jitters frame to frame).",
+  "swing_only": [
+    "l_ankle",
+    "r_ankle"
+  ],
+  "collision": {
+    "limbs": {
+      "arm_L": {
+        "chain": [
+          "FK-Upperarm.L",
+          "FK-Forearm.L",
+          "FK-Hand.L"
+        ],
+        "points": [
+          "DEF-Forearm1.L",
+          "DEF-Forearm2.L",
+          "DEF-Hand.L"
+        ],
+        "avoid": [
+          "DEF-Spine1",
+          "DEF-Spine2",
+          "DEF-Spine3",
+          "DEF-Pelvis",
+          "DEF-Thigh1.L",
+          "DEF-Thigh2.L",
+          "DEF-Thigh1.R",
+          "DEF-Thigh2.R",
+          "DEF-Head"
+        ]
+      },
+      "leg_L": {
+        "chain": [
+          "FK-Thigh.L",
+          "FK-Shin.L",
+          "FK-Foot.L"
+        ],
+        "points": [
+          "DEF-Shin1.L",
+          "DEF-Shin2.L",
+          "DEF-Foot.L"
+        ],
+        "avoid": [
+          "DEF-Thigh1.R",
+          "DEF-Thigh2.R",
+          "DEF-Shin1.R",
+          "DEF-Shin2.R"
+        ]
+      },
+      "arm_R": {
+        "chain": [
+          "FK-Upperarm.R",
+          "FK-Forearm.R",
+          "FK-Hand.R"
+        ],
+        "points": [
+          "DEF-Forearm1.R",
+          "DEF-Forearm2.R",
+          "DEF-Hand.R"
+        ],
+        "avoid": [
+          "DEF-Spine1",
+          "DEF-Spine2",
+          "DEF-Spine3",
+          "DEF-Pelvis",
+          "DEF-Thigh1.L",
+          "DEF-Thigh2.L",
+          "DEF-Thigh1.R",
+          "DEF-Thigh2.R",
+          "DEF-Head"
+        ]
+      },
+      "leg_R": {
+        "chain": [
+          "FK-Thigh.R",
+          "FK-Shin.R",
+          "FK-Foot.R"
+        ],
+        "points": [
+          "DEF-Shin1.R",
+          "DEF-Shin2.R",
+          "DEF-Foot.R"
+        ],
+        "avoid": [
+          "DEF-Thigh1.L",
+          "DEF-Thigh2.L",
+          "DEF-Shin1.L",
+          "DEF-Shin2.L"
+        ]
+      }
+    },
+    "margin_m": 0.01
+  },
+  "smooth_sigma_frames": 1.5,
+  "seat_clearance_m": 0.12
+}

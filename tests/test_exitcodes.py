@@ -53,6 +53,20 @@ def test_run_blender_passes_a_minimal_env(runner, tmp_path, monkeypatch):
     assert "-Y" in argv and "--factory-startup" in argv
 
 
+def test_gpu_backend_override_reaches_blender_and_typos_are_config(runner, tmp_path, monkeypatch):
+    """LOQ headless EEVEE may need Vulkan (docs/LOQ_SETUP.md step 9); the runner must pass it as a CLI flag."""
+    fake, script, s = runner
+    fake.mode("exit0")
+    monkeypatch.setenv("BLENDER_GPU_BACKEND", "vulkan")
+    run_blender(s, script, [], log_dir=tmp_path / "logs", name="t")
+    argv = fake.calls()[-1]["argv"]
+    assert argv[argv.index("--gpu-backend") + 1] == "vulkan" and argv.index("--gpu-backend") < argv.index("-P")
+    monkeypatch.setenv("BLENDER_GPU_BACKEND", "vulcan")
+    with pytest.raises(StageError) as exc:
+        run_blender(s, script, [], log_dir=tmp_path / "logs", name="t")
+    assert exc.value.code == exitcodes.CONFIG and "BLENDER_GPU_BACKEND" in str(exc.value)
+
+
 def test_missing_blender_or_script_is_config(runner, tmp_path, monkeypatch):
     fake, script, s = runner
     with pytest.raises(StageError) as exc:

@@ -7,6 +7,6 @@ markers = [
     "unit: fast tests with no external tools (the default run)",
     "ffmpeg: needs the pinned ffmpeg 9.1 build",
     "blender: needs the pinned Blender 5.2 LTS",
-    "gpu: needs a GPU render",
+    "gpu: needs the GPU (render, or MLX TTS with downloaded weights); run by hand: pytest -m gpu",
     "e2e: full pipeline runs",
 ]
